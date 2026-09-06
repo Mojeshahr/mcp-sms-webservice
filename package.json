@@ -1,0 +1,46 @@
+{
+  "name": "payam-resan-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for the Payam Resan SMS web service",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "payam-resan-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "spec",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mojeshahr/mcp-sms-webservice.git"
+  },
+  "homepage": "https://docs.payam-resan.com",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "sms",
+    "sms-api",
+    "payam-resan",
+    "iran"
+  ]
+}
