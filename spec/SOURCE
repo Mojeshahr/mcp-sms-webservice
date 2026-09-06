@@ -1,0 +1,6 @@
+# Where spec/v3 came from. Written by tools/update-spec.sh, do not edit.
+repo: https://github.com/Mojeshahr/sms-webservice-spec
+version: v3
+commit: 71009d66ae7fcc9a701c97eb9fdde6feb0d9f67d
+committed: 2026-09-05T15:02:37+03:30
+copied: 2026-09-06T12:23:38+03:30
