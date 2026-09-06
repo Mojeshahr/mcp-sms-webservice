@@ -41,10 +41,14 @@ export function sandboxNote(server: ServerName): Record<string, string> {
     : {};
 }
 
-export function failed(answer: Failed): CallToolResult {
+export function failed(
+  answer: Failed,
+  extra: Record<string, unknown> = {},
+): CallToolResult {
   return block(
     {
       server: serverLabel[answer.server],
+      ...extra,
       ok: false,
       ErrorCode: answer.code,
       Error: answer.message,

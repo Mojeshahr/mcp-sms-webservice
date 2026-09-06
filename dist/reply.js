@@ -25,9 +25,10 @@ export function sandboxNote(server) {
         }
         : {};
 }
-export function failed(answer) {
+export function failed(answer, extra = {}) {
     return block({
         server: serverLabel[answer.server],
+        ...extra,
         ok: false,
         ErrorCode: answer.code,
         Error: answer.message,
