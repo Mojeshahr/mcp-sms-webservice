@@ -34,7 +34,29 @@ The server runs on your own machine, and the account key never leaves it.
 
 ## Quick start
 
-Add this to your MCP client's configuration:
+### Before you start
+
+You need two things: an account key from the Payam Resan panel, and
+[Node 22 or newer](https://nodejs.org). Check Node with:
+
+```bash
+node --version
+```
+
+### Step 1: open your client's configuration
+
+Each client keeps it somewhere else, and the files are not shaped alike:
+
+| Client | File | Outer key |
+|---|---|---|
+| Claude Desktop | `Settings → Developer → Edit Config` | `mcpServers` |
+| Cursor | `~/.cursor/mcp.json`, or `.cursor/mcp.json` in the project | `mcpServers` |
+| VS Code and Copilot | `.vscode/mcp.json` in the project, or `MCP: Open User Configuration` | `servers` |
+| Claude Code | `.mcp.json` at the project root | `mcpServers` |
+
+### Step 2: add this block
+
+For Claude Desktop, Cursor and Claude Code:
 
 ```json
 {
@@ -50,19 +72,53 @@ Add this to your MCP client's configuration:
 }
 ```
 
-Restart the client and ask the assistant to call `AccountInfo`. If the credit
-and the sender lines come back, both the key and the connection are fine.
+For VS Code, the same thing under a different name and with one extra field:
 
-With that configuration the server talks to the **sandbox**, and no message
-goes anywhere.
+```json
+{
+  "servers": {
+    "payam-resan": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "github:Mojeshahr/mcp-sms-webservice"],
+      "env": {
+        "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX"
+      }
+    }
+  }
+}
+```
 
-## Sending for real
+### Step 3: restart the client
 
-Until `PAYAM_RESAN_ENV` is set, every send lands on the sandbox: you get a full
-response and a message id, but nothing is delivered and no credit is spent.
-Every tool answer says which server it ran against.
+Without this, none of the above is seen.
 
-To send for real:
+### Step 4: try it
+
+Tell the assistant **"show me my SMS templates"**. If the list comes back, the
+connection is up and the key is valid.
+
+With that configuration the server talks to the **sandbox** and no message goes
+anywhere. The next section covers sending for real.
+
+### What you do not need to do
+
+**Do not paste this repository's link into the conversation.** An MCP server is
+not a web page for the assistant to open. The client runs it as a program on
+this machine, and the configuration file is the only way to introduce it.
+
+**Do not install anything.** `npx` fetches and runs the server itself.
+
+**No special command calls the tools.** After the restart, the eleven tools sit
+in the assistant's tool list and plain language reaches them. "Send a
+verification code to 09121112222" is enough; you never need the tool's name.
+
+## Sandbox or real
+
+The sandbox is the default. You get a full response and a message id, but
+nothing reaches anyone and no credit is spent.
+
+**Turning real sending on.** Add one line to `env`:
 
 ```json
 "env": {
@@ -71,8 +127,27 @@ To send for real:
 }
 ```
 
-Any other value, including a typo, stays on the sandbox. A typo should not send
-a real message.
+**Turning it off.** Remove that line. Any other value also keeps the server on
+the sandbox, because only the exact string `production` is accepted and both
+`prod` and `Productoin` mean sandbox. Removing the line is plainer, and it
+stops anyone wondering whether some other value might work.
+
+**Restart the client after any change.** The MCP server is a process the client
+starts, and its environment is fixed at that moment. Editing the configuration
+file does nothing to a process that is already running, which is the usual
+reason behind "I fixed the key and it still fails" and "I set `production` and
+it still sends nothing". In VS Code, `Developer: Reload Window`; in Claude
+Code, the `/mcp` command.
+
+**How to tell where you are.** Call `AccountInfo` and look for a `warning`
+field. If it is there, you are on the sandbox and every number in that answer
+is invented. If it is not, you are on production and every send from now on is
+real.
+
+**Do not test the key with `AccountInfo`.** The sandbox accepts any key at all,
+invalid ones included, and still returns its invented credit. The only tool
+that really checks the key is `TokenList`, because it always reads from
+production. If your templates come back, the key is good.
 
 ## The tools
 
@@ -97,9 +172,14 @@ those hints to know which call spends money.
 ## Things worth knowing before they cost you an afternoon
 
 **The sandbox is a simulator, not a mirror of your account.** Its credit is a
-fixed number, its sender lines are invented, and any id you ask about comes
-back as delivered. It is right for checking the shape of a request and its
-answer; account logic has to be checked against production.
+fixed number, its sender lines are invented, any id you ask about comes back as
+delivered, and it accepts an invalid key. It is right for checking the shape of
+a request and its answer; account logic has to be checked against production.
+Every answer from it carries a `warning` field saying its values are made up.
+
+**Credit is counted in `واحد`, units.** The service names no currency, so the
+`AccountInfo` answer carries `creditUnit` and an assistant has no reason to
+invent one.
 
 **`TokenList` always reads from production.** The method is not implemented on
 the sandbox and answers `404`, so even in sandbox mode the request goes to
