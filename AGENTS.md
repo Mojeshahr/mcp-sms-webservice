@@ -64,8 +64,16 @@ with it. Two pairs need that care:
 
 Service field names stay exactly as the service spells them, including `Form`
 in the inbox answer, which is the service's own typo. Fields this server adds
-start with a lowercase letter: `server`, `note`, `normalized`, `meaning`,
-`action`, `disposition`, `sendable`.
+start with a lowercase letter: `warning`, `server`, `note`, `normalized`,
+`meaning`, `action`, `disposition`, `sendable`, `creditUnit`.
+
+Every sandbox answer carries `warning`, ahead of the data, and `reply.ts` is
+what puts it there so that no tool can forget it. One did: the read tools had
+no warning at first, and an assistant duly reported the sandbox's invented
+credit as the customer's real balance.
+
+Credit is reported in `واحد`. The service names no currency, so an assistant
+asked about the balance invents one unless the answer carries the unit.
 
 Ids are always strings, in and out. Fifteen-digit ids survive a `double`
 today, but an id that does not is refused rather than sent with a digit

@@ -10,20 +10,36 @@ function block(payload, isError) {
         ...(isError ? { isError: true } : {}),
     };
 }
-// هر پاسخ می‌گوید روی کدام سرور اجرا شده. بدون این، کاربری که روی سندباکس
-// است منتظر پیامکی می‌ماند که هرگز قرار نبوده برود.
-export function done(server, payload) {
-    return block({ server: serverLabel[server], ...payload }, false);
+// هشدار سندباکس اینجا ساخته می‌شود، نه در ابزارها. اولین بار که این کار به
+// خود ابزارها سپرده شد، ابزارهای خواندنی از قلم افتادند و مدل اعتبار ساختگی
+// سندباکس را به‌عنوان اعتبار واقعی حساب گزارش کرد. حالا هیچ ابزاری نمی‌تواند
+// فراموشش کند.
+function sandboxWarning(sent) {
+    return sent
+        ? "این ارسال روی سرور آزمایشی انجام شد. هیچ پیامکی به دست هیچ گیرنده‌ای " +
+            "نرسید و اعتباری مصرف نشد. شناسه‌های این پاسخ هم ساختگی‌اند. برای ارسال " +
+            "واقعی باید PAYAM_RESAN_ENV=production در تنظیمات کلاینت گذاشته شود."
+        : "این پاسخ از سرور آزمایشی آمده و همه مقادیرش ساختگی‌اند: اعتبار، خطوط، " +
+            "شناسه‌ها و وضعیت‌ها هیچ‌کدام به حساب واقعی ربطی ندارند و نباید به کاربر " +
+            "به‌عنوان وضعیت حسابش گزارش شوند. برای دیدن داده واقعی باید " +
+            "PAYAM_RESAN_ENV=production در تنظیمات کلاینت گذاشته شود.";
 }
-// روی سندباکس هیچ پیامکی نمی‌رود. اگر پاسخ این را نگوید، کاربر تازه‌کار
-// منتظر پیامکی می‌ماند که هرگز قرار نبوده برود و فکر می‌کند سرویس خراب است.
-export function sandboxNote(server) {
-    return server === "sandbox"
-        ? {
-            note: "روی سرور آزمایشی اجرا شد. هیچ پیامکی ارسال نشد و اعتباری مصرف نشد. " +
-                "برای ارسال واقعی PAYAM_RESAN_ENV=production را در تنظیمات کلاینت بگذارید.",
-        }
-        : {};
+// هر پاسخ می‌گوید روی کدام سرور اجرا شده، و هشدار پیش از داده می‌آید تا مدل
+// پیش از خواندن عددها بداند با چه چیزی طرف است.
+function answered(server, payload, sent) {
+    return block({
+        ...(server === "sandbox" ? { warning: sandboxWarning(sent) } : {}),
+        server: serverLabel[server],
+        ...payload,
+    }, false);
+}
+// پاسخ ابزارهای خواندنی.
+export function done(server, payload) {
+    return answered(server, payload, false);
+}
+// پاسخ ابزارهایی که ارسال می‌کنند. جدا بودنشان برای همان یک جمله هشدار است.
+export function doneSent(server, payload) {
+    return answered(server, payload, true);
 }
 export function failed(answer, extra = {}) {
     return block({

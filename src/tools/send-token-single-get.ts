@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { call } from "../client.js";
 import { normalizeRecipient } from "../numbers.js";
-import { done, failed, guarded, sandboxNote } from "../reply.js";
+import { doneSent, failed, guarded } from "../reply.js";
 import { shapeSent, type SentMessage } from "../sent.js";
 import { asNumberedFields, maxPlaceholders } from "../template.js";
 
@@ -61,8 +61,7 @@ export function registerSendTokenSingleByQuery(server: McpServer): void {
         );
         if (!answer.ok) return failed(answer);
 
-        return done(answer.server, {
-          ...sandboxNote(answer.server),
+        return doneSent(answer.server, {
           ...(number === destination
             ? {}
             : { normalized: [{ given: destination, sent: number }] }),

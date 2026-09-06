@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { call, toId } from "../client.js";
 import { changes, normalizeRecipient, normalizeSender } from "../numbers.js";
-import { done, failed, guarded, sandboxNote } from "../reply.js";
+import { doneSent, failed, guarded } from "../reply.js";
 import { shapeSent, type SentMessage } from "../sent.js";
 
 export function registerSendBulk(server: McpServer): void {
@@ -71,8 +71,7 @@ export function registerSendBulk(server: McpServer): void {
         if (!answer.ok) return failed(answer);
 
         const moved = changes(given, numbers);
-        return done(answer.server, {
-          ...sandboxNote(answer.server),
+        return doneSent(answer.server, {
           ...(moved.length ? { normalized: moved } : {}),
           Result: shapeSent(answer.result),
         });

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { call, toId } from "../client.js";
 import { normalizeRecipient } from "../numbers.js";
-import { done, failed, guarded, sandboxNote } from "../reply.js";
+import { doneSent, failed, guarded } from "../reply.js";
 import { shapeSent } from "../sent.js";
 import { asNumberedFields, maxPlaceholders } from "../template.js";
 export function registerSendTokenSingle(server) {
@@ -52,8 +52,7 @@ export function registerSendTokenSingle(server) {
         });
         if (!answer.ok)
             return failed(answer);
-        return done(answer.server, {
-            ...sandboxNote(answer.server),
+        return doneSent(answer.server, {
             ...(number === destination
                 ? {}
                 : { normalized: [{ given: destination, sent: number }] }),
