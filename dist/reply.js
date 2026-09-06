@@ -15,6 +15,16 @@ function block(payload, isError) {
 export function done(server, payload) {
     return block({ server: serverLabel[server], ...payload }, false);
 }
+// روی سندباکس هیچ پیامکی نمی‌رود. اگر پاسخ این را نگوید، کاربر تازه‌کار
+// منتظر پیامکی می‌ماند که هرگز قرار نبوده برود و فکر می‌کند سرویس خراب است.
+export function sandboxNote(server) {
+    return server === "sandbox"
+        ? {
+            note: "روی سرور آزمایشی اجرا شد. هیچ پیامکی ارسال نشد و اعتباری مصرف نشد. " +
+                "برای ارسال واقعی PAYAM_RESAN_ENV=production را در تنظیمات کلاینت بگذارید.",
+        }
+        : {};
+}
 export function failed(answer) {
     return block({
         server: serverLabel[answer.server],

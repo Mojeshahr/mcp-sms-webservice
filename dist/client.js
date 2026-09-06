@@ -38,20 +38,35 @@ function quoteLongIntegers(text) {
 }
 export async function call(method, body = {}, options = {}) {
     const server = options.on ?? chosenServer();
-    const url = `${servers[server]}/${method}`;
+    const verb = options.verb ?? "POST";
     // پیش از بلوک شبکه خوانده می‌شود. اگر داخلش بماند، نبودن کلید به‌عنوان
     // شکست اتصال گزارش می‌شود و کاربر دنبال مشکل شبکه می‌گردد.
     const key = apiKey();
+    let url = `${servers[server]}/${method}`;
+    // در متدهای GET کلید و پارامترها داخل نشانی می‌نشینند. URLSearchParams
+    // دقیقاً یک بار رمزگذاری می‌کند؛ اگر متن پیش از این هم رمزگذاری شود،
+    // پیامک با نویسه‌های %D8 روی گوشی گیرنده ظاهر می‌شود.
+    if (verb === "GET") {
+        const query = new URLSearchParams({ ApiKey: key });
+        for (const [name, value] of Object.entries(body)) {
+            if (value !== undefined && value !== null) {
+                query.set(name, String(value));
+            }
+        }
+        url = `${url}?${query.toString()}`;
+    }
     let answer;
     try {
         answer = await fetch(url, {
-            method: "POST",
+            method: verb,
             headers: {
-                "content-type": "application/json",
                 // خط شناسایی، تا در لاگ سرویس معلوم باشد ترافیک از کجا می‌آید.
                 "user-agent": `payam-resan-mcp/${version}`,
+                ...(verb === "POST" ? { "content-type": "application/json" } : {}),
             },
-            body: JSON.stringify({ ApiKey: key, ...body }),
+            ...(verb === "POST"
+                ? { body: JSON.stringify({ ApiKey: key, ...body }) }
+                : {}),
             signal: AbortSignal.timeout(30_000),
         });
     }
