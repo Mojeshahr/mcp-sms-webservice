@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { refund } from "../budget.js";
 import { call } from "../client.js";
-import { changes, normalizeRecipient, normalizeSender } from "../numbers.js";
+import { changes, normalizeRecipient } from "../numbers.js";
 import { doneSent, failed, guarded } from "../reply.js";
+import { budgetLine, dryRunReport, resolveSender, senderField, spend, } from "../sending.js";
 import { shapeSent } from "../sent.js";
 export function registerSend(server) {
     server.registerTool("Send", {
@@ -19,16 +21,18 @@ export function registerSend(server) {
         ].join("\n"),
         inputSchema: {
             text: z.string().min(1).describe("متن پیامک."),
-            sender: z
-                .string()
-                .min(1)
-                .describe("یکی از خطوط فعال حساب. فهرست را AccountInfo می‌دهد."),
+            sender: senderField("یکی از خطوط فعال حساب."),
             recipients: z
                 .array(z.string().min(1))
                 .min(1)
                 .max(99)
                 .describe("شماره گیرندگان. شکل 09121112222 و +989121112222 و اعداد فارسی " +
                 "هم پذیرفته و خودکار اصلاح می‌شود."),
+            dryRun: z
+                .boolean()
+                .optional()
+                .describe("با true هیچ پیامکی نمی‌رود و هیچ اعتباری مصرف نمی‌شود؛ فقط " +
+                "نتیجه نرمال‌سازی و تعداد پیامک گزارش می‌شود."),
         },
         annotations: {
             readOnlyHint: false,
@@ -36,20 +40,39 @@ export function registerSend(server) {
             idempotentHint: false,
             openWorldHint: true,
         },
-    }, async ({ text, sender, recipients }) => guarded(async () => {
+    }, async ({ text, sender, recipients, dryRun }) => guarded(async () => {
+        const line = resolveSender(sender);
         const numbers = recipients.map(normalizeRecipient);
+        const moved = changes(recipients, numbers);
+        if (dryRun === true) {
+            return dryRunReport({
+                method: "Send",
+                Sender: line,
+                messages: numbers.length,
+                textLength: text.length,
+                ...(moved.length ? { normalized: moved } : {}),
+                recipients: numbers,
+                warning: "این متد شناسه پی‌گیری نمی‌پذیرد. اگر ارسال واقعی timeout بخورد، " +
+                    "راهی برای فهمیدن اینکه ثبت شده یا نه نخواهید داشت. SendBulk این " +
+                    "مشکل را ندارد.",
+            });
+        }
+        spend(numbers.length);
         const answer = await call("Send", {
             Text: text,
-            Sender: normalizeSender(sender),
+            Sender: line,
             // این متد گیرندگان را رشته جداشده با کاما می‌خواهد، نه آرایه.
             Recipients: numbers.join(","),
         }, { verb: "GET" });
-        if (!answer.ok)
-            return failed(answer);
-        const moved = changes(recipients, numbers);
+        if (!answer.ok) {
+            if (answer.code !== null)
+                refund(numbers.length);
+            return failed(answer, budgetLine());
+        }
         return doneSent(answer.server, {
             ...(moved.length ? { normalized: moved } : {}),
             Result: shapeSent(answer.result),
+            ...budgetLine(),
         });
     }));
 }

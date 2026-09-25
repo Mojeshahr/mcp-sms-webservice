@@ -3,6 +3,7 @@
 // جدا از index.ts است تا آزمون بتواند یک سرور بسازد بدون اینکه stdio را بگیرد.
 // همان الگویی که SDK نسخه دو هم می‌خواهد: یک سازنده که ترابری را نمی‌شناسد.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { readOnly } from "./config.js";
 import { registerAccountInfo } from "./tools/account-info.js";
 import { registerGetInbox } from "./tools/get-inbox.js";
 import { registerSend } from "./tools/send.js";
@@ -25,6 +26,11 @@ export function createServer() {
     registerStatusById(server);
     registerStatusByUserTraceId(server);
     registerGetInbox(server);
+    // در حالت فقط‌خواندنی، ابزارهای ارسال اصلاً ثبت نمی‌شوند. پنهان کردن بهتر
+    // از رد کردن است: ابزاری که در فهرست نیست، مدل نه وسوسه می‌شود صدایش بزند
+    // و نه توضیحش جایی از پنجره متن را می‌گیرد.
+    if (readOnly())
+        return server;
     registerSend(server);
     registerSendBulk(server);
     registerSendMultiple(server);

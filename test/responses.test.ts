@@ -6,6 +6,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { resetBudget } from "../src/budget.js";
+import { resetTraceIds } from "../src/trace.js";
 import { connect, envelope, failure, type Harness } from "./harness.js";
 
 let harness: Harness;
@@ -14,6 +16,11 @@ let fetchMock: ReturnType<typeof vi.fn>;
 beforeEach(async () => {
   process.env["PAYAM_RESAN_API_KEY"] = "123456-XXXXXXXXXXXXXXX";
   delete process.env["PAYAM_RESAN_ENV"];
+  delete process.env["PAYAM_RESAN_READONLY"];
+  delete process.env["PAYAM_RESAN_SENDER"];
+  delete process.env["PAYAM_RESAN_MAX_MESSAGES"];
+  resetBudget();
+  resetTraceIds();
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
   harness = await connect();
@@ -148,7 +155,10 @@ describe("ارسال", () => {
     })) as { normalized?: Array<{ given: string; sent: string }> };
 
     expect(sentBody()["Sender"]).toBe("30004040");
-    expect(sentBody()["Recipients"]).toEqual([{ Destination: 9121112222 }]);
+    // شناسه پی‌گیری را سرور می‌سازد، پس مقدارش هر بار فرق می‌کند.
+    expect(sentBody()["Recipients"]).toEqual([
+      { Destination: 9121112222, UserTraceId: expect.any(Number) },
+    ]);
     expect(answer.normalized).toEqual([
       { given: "۰۹۱۲۱۱۱۲۲۲۲", sent: "9121112222" },
     ]);

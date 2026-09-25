@@ -22,6 +22,10 @@
         "items": {
           "type": "string"
         }
+      },
+      "dryRun": {
+        "description": "با true هیچ پیامکی نمی‌رود و هیچ اعتباری مصرف نمی‌شود؛ فقط نتیجه نرمال‌سازی گزارش می‌شود.",
+        "type": "boolean"
       }
     },
     "required": [

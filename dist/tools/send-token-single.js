@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { refund } from "../budget.js";
 import { call, toId } from "../client.js";
 import { normalizeRecipient } from "../numbers.js";
 import { doneSent, failed, guarded } from "../reply.js";
+import { budgetLine, dryRunReport, spend } from "../sending.js";
 import { shapeSent } from "../sent.js";
 import { asNumberedFields, maxPlaceholders } from "../template.js";
 export function registerSendTokenSingle(server) {
@@ -36,6 +38,11 @@ export function registerSendTokenSingle(server) {
                 .describe("مقادیر جای‌گاه‌های قالب، به‌ترتیب. درایه اول در {1} می‌نشیند، " +
                 "دومی در {2} و همین‌طور تا حداکثر ده‌تا. فقط به تعداد جای‌گاه‌های " +
                 "خود قالب مقدار بدهید."),
+            dryRun: z
+                .boolean()
+                .optional()
+                .describe("با true هیچ پیامکی نمی‌رود و هیچ اعتباری مصرف نمی‌شود؛ فقط " +
+                "نتیجه نرمال‌سازی گزارش می‌شود."),
         },
         annotations: {
             readOnlyHint: false,
@@ -43,20 +50,40 @@ export function registerSendTokenSingle(server) {
             idempotentHint: false,
             openWorldHint: true,
         },
-    }, async ({ templateKey, destination, parameters }) => guarded(async () => {
+    }, async ({ templateKey, destination, parameters, dryRun }) => guarded(async () => {
         const number = normalizeRecipient(destination);
+        const moved = number === destination
+            ? []
+            : [{ given: destination, sent: number }];
+        if (dryRun === true) {
+            return dryRunReport({
+                method: "SendTokenSingle",
+                TemplateKey: templateKey,
+                messages: 1,
+                ...(moved.length ? { normalized: moved } : {}),
+                Destination: number,
+                parameters: parameters ?? [],
+                warning: "این متد شناسه پی‌گیری نمی‌پذیرد و UserTraceId پاسخ همیشه null " +
+                    "است. اگر ارسال واقعی timeout بخورد، راهی برای فهمیدن اینکه ثبت " +
+                    "شده یا نه نخواهید داشت. SendTokenMulti حتی برای یک گیرنده هم " +
+                    "این مشکل را ندارد.",
+            });
+        }
+        spend(1);
         const answer = await call("SendTokenSingle", {
             TemplateKey: templateKey,
             Destination: toId(number),
             ...asNumberedFields(parameters ?? []),
         });
-        if (!answer.ok)
-            return failed(answer);
+        if (!answer.ok) {
+            if (answer.code !== null)
+                refund(1);
+            return failed(answer, budgetLine());
+        }
         return doneSent(answer.server, {
-            ...(number === destination
-                ? {}
-                : { normalized: [{ given: destination, sent: number }] }),
+            ...(moved.length ? { normalized: moved } : {}),
             Result: shapeSent(answer.result),
+            ...budgetLine(),
         });
     }));
 }

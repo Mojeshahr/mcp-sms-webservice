@@ -75,6 +75,14 @@ invalid ones included, and still returns its invented credit of `1234567`. The
 only tool that really checks the key is `TokenList`, which always goes to
 production because the sandbox does not implement it.
 
+## Read-only installations
+
+If `PAYAM_RESAN_READONLY` is set, the six sending tools are never registered
+and you will see five tools instead of eleven. This is deliberate, not a fault.
+Do not tell the user the server is broken or ask them to turn it off — report
+that this installation is configured for reading only, and answer with what you
+have.
+
 ## The tools
 
 Read-only: `AccountInfo`, `TokenList`, `StatusById`, `StatusByUserTraceId`,
@@ -107,12 +115,38 @@ A one-time password goes through an approved template rather than free text;
   ریال or تومان — the service does not say which it is.
 - **Template placeholders.** The first array item fills `{1}`, even when the
   template text starts with `{2}`.
+- **Trace ids.** Leave `userTraceId` out and the server mints one, returning it
+  under `traceIdsMintedByServer`. You no longer have to invent them, and you no
+  longer have an excuse for sending without one.
+- **Spend.** Every send response carries `budget` with what is spent and what
+  remains. The process refuses past its cap, before the network call.
+
+## Preview before you send
+
+Every sending tool takes `dryRun`. Pass `true` and nothing is sent, nothing is
+charged, and no request reaches the service — you get back the normalised
+recipient list, the message count and the sender line. Validation is identical
+to a real send.
+
+Use it whenever the user has not yet seen the exact recipients, whenever a list
+came from somewhere you did not verify, and whenever you are about to send to
+more than a handful of numbers. Show the user the preview, get a yes, then
+repeat the call without `dryRun`.
+
+Do not use it as a substitute for asking. A dry run tells you the send is
+well-formed; it does not tell you the user wanted it.
 
 ## What it cannot do for you
 
 **Never resend blind after a timeout or error `100`.** The outcome is unknown.
 Send a trace id with the original message and ask `StatusByUserTraceId`; status
-`8` there means it was never registered and is safe to send again.
+`8` there means it was never registered and is safe to send again. Since the
+server now mints a trace id whenever you omit one, this recovery path is always
+open to you — read it out of the send response and keep it.
+
+**A refused send is not a retry prompt.** If the budget is spent, or the server
+is in read-only mode, or `PAYAM_RESAN_SENDER` is missing and you were not given
+a line, calling again changes nothing. Tell the user what to change.
 
 **`GetInbox` consumes what it returns.** The service hands over each incoming
 message once, so do not call it speculatively — what you read will not be there

@@ -92,7 +92,26 @@ argument, so an assistant has no way to ask for it in a conversation. No key,
 no real phone number and no customer name belongs in a file here. Example
 numbers are `9121112222` upward and the example key is `123456-XXXXXXXXXXXXXXX`.
 
-## Rule seven: every tool carries a schema snapshot and a response snapshot
+## Rule seven: a sending tool may not skip a brake
+
+`src/sending.ts` holds what all six sending tools need: the sender field, the
+trace id, the budget reservation and the dry-run report. It exists for one
+reason — so that no tool can quietly omit a step. That lesson was paid for
+once already by the sandbox warning: when the warning was left to individual
+tools, the read-only ones were forgotten and a model reported the sandbox's
+invented credit as the account's real balance.
+
+So a new sending tool takes `dryRun`, calls `resolveSender`, mints a trace id
+where the API accepts one, and reserves budget before the network call, never
+after. `test/safety.test.ts` drives most of these across all six tools by
+name, so a tool that skips one fails there rather than in production.
+
+Budget is refunded only when the service answered with an error code, meaning
+the request arrived and was rejected. A network failure or timeout is not a
+refund: the service may have registered the send and lost the reply, and
+undercounting spend is worse than overcounting it.
+
+## Rule eight: every tool carries a schema snapshot and a response snapshot
 
 `test/__toolsnaps__/` holds the full declared schema of each of the eleven
 tools. Change a description, add a parameter, touch an annotation, and the

@@ -33,6 +33,15 @@ function answered(server, payload, sent) {
         ...payload,
     }, false);
 }
+/**
+ * پاسخ یک ارسال آزمایشی.
+ *
+ * هیچ‌وقت از سرور نمی‌آید، پس نه هشدار سندباکس دارد و نه فیلد server: روی هر
+ * دو سرور یک چیز است، چون اصلاً تماسی گرفته نشده.
+ */
+export function planned(payload) {
+    return block(payload, false);
+}
 // پاسخ ابزارهای خواندنی.
 export function done(server, payload) {
     return answered(server, payload, false);

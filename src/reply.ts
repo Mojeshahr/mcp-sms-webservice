@@ -52,6 +52,16 @@ function answered(
   );
 }
 
+/**
+ * پاسخ یک ارسال آزمایشی.
+ *
+ * هیچ‌وقت از سرور نمی‌آید، پس نه هشدار سندباکس دارد و نه فیلد server: روی هر
+ * دو سرور یک چیز است، چون اصلاً تماسی گرفته نشده.
+ */
+export function planned(payload: Record<string, unknown>): CallToolResult {
+  return block(payload, false);
+}
+
 // پاسخ ابزارهای خواندنی.
 export function done(
   server: ServerName,

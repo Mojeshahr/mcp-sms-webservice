@@ -130,6 +130,65 @@ describe("خاموش شدن", () => {
   }, 10_000);
 });
 
+describe("تنظیم غلط", () => {
+  // این را یک آزمون دستی پیدا کرد، نه آزمون خودکار: خواندن سقف در خط وضعیت
+  // بود و خطایش بیرون از هر guarded می‌افتاد، پس فرایند با stack trace
+  // می‌مرد و کلاینت فقط «ارتباط قطع شد» می‌دید.
+  it("سقف نامعتبر را با جمله خوانا رد می‌کند، نه با stack trace", async () => {
+    const broken = await run(handshake, {
+      PAYAM_RESAN_MAX_MESSAGES: "30",
+    });
+
+    expect(broken.code).toBe(1);
+    expect(broken.stderr).toMatch(/سرور MCP پیام رسان بالا نیامد/);
+    expect(broken.stderr).toMatch(/PAYAM_RESAN_MAX_MESSAGES/);
+    expect(broken.stderr).not.toMatch(/\s+at\s/);
+    // حتی در شکست هم چیزی که پیام پروتکل نیست به stdout نمی‌رود.
+    expect(broken.stdout).toBe("");
+  }, 30_000);
+
+  it.each(["0", "-5", "abc", "99.5"])(
+    "مقدار %o را رد می‌کند",
+    async (value) => {
+      const broken = await run(handshake, {
+        PAYAM_RESAN_MAX_MESSAGES: value,
+      });
+      expect(broken.code).toBe(1);
+      expect(broken.stdout).toBe("");
+    },
+    30_000,
+  );
+
+  it("سقف معتبر را می‌پذیرد و در خط وضعیت می‌گوید", async () => {
+    const fine = await run(handshake, { PAYAM_RESAN_MAX_MESSAGES: "250" });
+
+    expect(fine.code).toBe(0);
+    expect(fine.stderr).toMatch(/سقف این نشست 250 پیامک است/);
+  }, 30_000);
+});
+
+describe("حالت فقط‌خواندنی روی فرایند واقعی", () => {
+  it("پنج ابزار اعلام می‌شود و خط وضعیت آن را می‌گوید", async () => {
+    const locked = await run(
+      [...handshake, { jsonrpc: "2.0", id: 2, method: "tools/list" }],
+      { PAYAM_RESAN_READONLY: "1" },
+    );
+
+    const listed = locked.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
+      .find((message) => message.id === 2);
+
+    const result = listed?.result as { tools: Array<{ name: string }> };
+    expect(result.tools).toHaveLength(5);
+    expect(result.tools.every((tool) => !tool.name.startsWith("Send"))).toBe(
+      true,
+    );
+    expect(locked.stderr).toMatch(/هیچ ابزار ارسالی ثبت نشد/);
+  }, 30_000);
+});
+
 describe("انتخاب سرور", () => {
   it("بدون متغیر محیطی، آزمایشی بودن را اعلام می‌کند", () => {
     expect(session.stderr).toMatch(/آزمایشی/);

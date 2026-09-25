@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { refund } from "../budget.js";
 import { call, toId } from "../client.js";
 import { changes, normalizeRecipient } from "../numbers.js";
 import { doneSent, failed, guarded } from "../reply.js";
+import { budgetLine, dryRunReport, spend, traceIdFor, } from "../sending.js";
 import { shapeSent } from "../sent.js";
 import { maxPlaceholders } from "../template.js";
 export function registerSendTokenMulti(server) {
@@ -35,11 +37,17 @@ export function registerSendTokenMulti(server) {
                     .string()
                     .regex(/^\d+$/)
                     .optional()
-                    .describe("شناسه پی‌گیری دلخواه شما، فقط رقم."),
+                    .describe("شناسه پی‌گیری دلخواه شما، فقط رقم. اگر ندهید، سرور یکی " +
+                    "می‌سازد."),
             }))
                 .min(1)
                 .max(99)
                 .describe("حداکثر ۹۹ گیرنده."),
+            dryRun: z
+                .boolean()
+                .optional()
+                .describe("با true هیچ پیامکی نمی‌رود و هیچ اعتباری مصرف نمی‌شود؛ فقط " +
+                "نتیجه نرمال‌سازی و تعداد پیامک گزارش می‌شود."),
         },
         annotations: {
             readOnlyHint: false,
@@ -47,27 +55,53 @@ export function registerSendTokenMulti(server) {
             idempotentHint: false,
             openWorldHint: true,
         },
-    }, async ({ templateKey, recipients }) => guarded(async () => {
+    }, async ({ templateKey, recipients, dryRun }) => guarded(async () => {
         const given = recipients.map((one) => one.destination);
         const numbers = given.map(normalizeRecipient);
+        const traces = recipients.map((one) => traceIdFor(one.userTraceId));
+        const moved = changes(given, numbers);
+        if (dryRun === true) {
+            return dryRunReport({
+                method: "SendTokenMulti",
+                TemplateKey: templateKey,
+                messages: numbers.length,
+                ...(moved.length ? { normalized: moved } : {}),
+                recipients: numbers.map((number, index) => ({
+                    Destination: number,
+                    parameters: recipients[index]?.parameters ?? [],
+                    UserTraceId: traces[index]?.value ?? null,
+                    traceIdMintedByServer: traces[index]?.mint ?? false,
+                })),
+                note2: "این ارسال آزمایشی، تأییدشده بودن قالب را نمی‌سنجد. فهرست " +
+                    "قالب‌ها و وضعیتشان را TokenList می‌دهد.",
+            });
+        }
+        spend(numbers.length);
         const answer = await call("SendTokenMulti", {
             TemplateKey: templateKey,
             Recipients: recipients.map((one, index) => ({
                 Destination: toId(numbers[index]),
-                ...(one.userTraceId === undefined
-                    ? {}
-                    : { UserTraceId: toId(one.userTraceId) }),
+                UserTraceId: toId(traces[index]?.value),
                 ...(one.parameters === undefined
                     ? {}
                     : { Parameters: one.parameters }),
             })),
         });
-        if (!answer.ok)
-            return failed(answer);
-        const moved = changes(given, numbers);
+        if (!answer.ok) {
+            if (answer.code !== null)
+                refund(numbers.length);
+            return failed(answer, budgetLine());
+        }
         return doneSent(answer.server, {
             ...(moved.length ? { normalized: moved } : {}),
+            ...(traces.some((one) => one.mint)
+                ? {
+                    traceIdsMintedByServer: "شناسه‌های پی‌گیری این پاسخ را سرور ساخته است. برای پی‌گیری " +
+                        "وضعیت، همان‌ها را به StatusByUserTraceId بدهید.",
+                }
+                : {}),
             Result: shapeSent(answer.result),
+            ...budgetLine(),
         });
     }));
 }

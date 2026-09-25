@@ -149,6 +149,69 @@ invalid ones included, and still returns its invented credit. The only tool
 that really checks the key is `TokenList`, because it always reads from
 production. If your templates come back, the key is good.
 
+## Four brakes on sending
+
+Sending is irreversible and costs money. Four things stand in the way of a
+mistake, and none of them changes the default behaviour for someone who
+configures nothing.
+
+**One: preview with `dryRun`.** Every one of the six sending tools takes a
+`dryRun` flag. With it, no request reaches the service and no credit is spent;
+you see what the recipient numbers normalise to, how many messages that is, and
+which line they would go from. Validation is identical, so a green preview
+means the real send takes the same path.
+
+**Two: automatic trace ids.** Leave `userTraceId` out and the server mints one,
+returning it in the response. This is the only safe recovery from a request
+that never answered: instead of resending — which risks a duplicate message to
+the recipient — hand the same id to `StatusByUserTraceId` and find out whether
+it registered. `Send`, `SendTokenSingle` and `SendTokenSingleByQuery` accept no
+trace id at all; that is the service's own limitation, and it is why `SendBulk`
+is the recommended method.
+
+**Three: a spend cap.** Each server process sends at most 1000 messages and
+then refuses. Every send response reports what has been spent and what is left.
+
+```json
+"env": {
+  "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX",
+  "PAYAM_RESAN_MAX_MESSAGES": "300"
+}
+```
+
+The unit is messages, not calls. One `SendBulk` carries up to 99 recipients, so
+a cap below 99 is rejected outright and the server refuses to start with a
+plain message saying why. The counter resets when the client restarts the
+server, and restarting is something a person does.
+
+**Four: read-only mode.** If this installation only ever reads status and
+credit, do not register the sending tools at all:
+
+```json
+"env": {
+  "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX",
+  "PAYAM_RESAN_READONLY": "1"
+}
+```
+
+The assistant then sees five tools instead of eleven. A tool that is not in the
+list is neither called nor paying rent in the conversation's context.
+
+## A default sender line
+
+If you always send from one line, set it once:
+
+```json
+"env": {
+  "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX",
+  "PAYAM_RESAN_SENDER": "30004040"
+}
+```
+
+The `sender` argument then becomes optional and falls back to this line. Pass a
+different line any time and it wins. Without the variable, every send must name
+its own line and the assistant is never free to guess one.
+
 ## The tools
 
 | Tool | What it does | Sends |
