@@ -248,14 +248,96 @@ describe("بودجه", () => {
     expect(fetchMock).toHaveBeenCalled();
   });
 
-  it("سقف کمتر از نود و نه را نمی‌پذیرد", async () => {
+  // سقف کمتر از یک فراخوان پر کاملاً مجاز است. بودجه سی یعنی «در کل بیش از
+  // سی پیامک نمی‌خواهم»، و این خواسته‌ای است که باید محترم شمرده شود، نه
+  // تنظیمی که سرور را از کار بیندازد.
+  it("سقف کمتر از نود و نه را می‌پذیرد و کار می‌کند", async () => {
     await open({ PAYAM_RESAN_MAX_MESSAGES: "30" });
+    fetchMock.mockResolvedValue(envelope([{ Id: 1 }]));
+
+    const answer = (await harness.json("SendBulk", {
+      text: "سلام",
+      sender: "30004040",
+      recipients: Array.from({ length: 30 }, () => ({
+        destination: "09121112222",
+      })),
+    })) as { budget: { sent: number; remaining: number } };
+
+    expect(answer.budget).toEqual({ sent: 30, remaining: 0 });
+  });
+
+  it("زیر سقف کوچک، فراخوان کوچک می‌گذرد", async () => {
+    await open({ PAYAM_RESAN_MAX_MESSAGES: "30" });
+    fetchMock.mockResolvedValue(envelope([{ Id: 1 }]));
+
+    expect((await harness.call("SendBulk", oneMessage("SendBulk"))).isError)
+      .toBeUndefined();
+  });
+
+  // فراخوانی که از کل بودجه بزرگ‌تر است باید طور دیگری توضیح داده شود، چون
+  // تنها کاری که از دست مدل برمی‌آید فرق دارد: اینجا شکستن به دسته کوچک‌تر
+  // جواب می‌دهد، در حالی که وقتی بودجه تمام شده هیچ کاری جواب نمی‌دهد.
+  it("فراخوان بزرگ‌تر از کل بودجه را با راه‌حل درست رد می‌کند", async () => {
+    await open({ PAYAM_RESAN_MAX_MESSAGES: "30" });
+
+    const answer = await harness.call("SendBulk", {
+      text: "سلام",
+      sender: "30004040",
+      recipients: Array.from({ length: 99 }, () => ({
+        destination: "09121112222",
+      })),
+    });
+
+    expect(answer.isError).toBe(true);
+    const first = answer.content[0];
+    const text = first?.type === "text" ? first.text : "";
+    expect(text).toMatch(/از کل بودجه این نشست بزرگ‌تر است/);
+    expect(text).toMatch(/حداکثر 30 گیرنده/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("وقتی بودجه ته کشیده، مانده را می‌گوید نه کل سقف را", async () => {
+    await open({ PAYAM_RESAN_MAX_MESSAGES: "30" });
+    fetchMock.mockResolvedValue(envelope([{ Id: 1 }]));
+    await harness.json("SendBulk", {
+      text: "سلام",
+      sender: "30004040",
+      recipients: Array.from({ length: 28 }, () => ({
+        destination: "09121112222",
+      })),
+    });
+
+    const over = await harness.call("SendBulk", {
+      text: "سلام",
+      sender: "30004040",
+      recipients: Array.from({ length: 5 }, () => ({
+        destination: "09121112222",
+      })),
+    });
+
+    const first = over.content[0];
+    const text = first?.type === "text" ? first.text : "";
+    expect(text).toMatch(/28 از 30/);
+    expect(text).toMatch(/حداکثر 2 گیرنده/);
+  });
+
+  it("سقف صفر یعنی هیچ ارسالی، ولی سرور کار می‌کند", async () => {
+    await open({ PAYAM_RESAN_MAX_MESSAGES: "0" });
+
+    // ابزارها سر جایشان‌اند؛ فقط ارسال رد می‌شود.
+    expect((await harness.client.listTools()).tools).toHaveLength(11);
+    expect((await harness.call("SendBulk", oneMessage("SendBulk"))).isError)
+      .toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["-1", "abc", "99.5"])("مقدار %o را رد می‌کند", async (value) => {
+    await open({ PAYAM_RESAN_MAX_MESSAGES: value });
     const answer = await harness.call("SendBulk", oneMessage("SendBulk"));
 
     expect(answer.isError).toBe(true);
     const first = answer.content[0];
-    expect(first?.type === "text" && first.text).toMatch(/دست‌کم 99/);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(first?.type === "text" && first.text).toMatch(/صحیح نامنفی/);
   });
 
   it("پس از پر شدن سقف، پیش از شبکه رد می‌کند", async () => {
@@ -289,7 +371,9 @@ describe("بودجه", () => {
 
     const over = await harness.call("SendBulk", oneMessage("SendBulk"));
     const first = over.content[0];
-    expect(first?.type === "text" && first.text).toMatch(/دوباره تلاش نکنید/);
+    expect(first?.type === "text" && first.text).toMatch(
+      /تکرار همین فراخوان جواب نمی‌دهد/,
+    );
   });
 
   // سرویس با کد خطا جواب داده یعنی رسیده و رد شده، پس پیامکی نرفته.

@@ -148,6 +148,13 @@ open to you — read it out of the send response and keep it.
 is in read-only mode, or `PAYAM_RESAN_SENDER` is missing and you were not given
 a line, calling again changes nothing. Tell the user what to change.
 
+**Read the budget refusal before deciding what to do.** Two different failures
+share the field: a call larger than the whole cap, and a cap that has run out.
+The first is fixable by you — the message names how many recipients do fit, so
+split the batch. The second is not; only the user can restart the server or
+raise `PAYAM_RESAN_MAX_MESSAGES`. A small cap is a deliberate choice, not a
+misconfiguration, so do not suggest raising it as though it were a fault.
+
 **`GetInbox` consumes what it returns.** The service hands over each incoming
 message once, so do not call it speculatively — what you read will not be there
 for the user's own system.

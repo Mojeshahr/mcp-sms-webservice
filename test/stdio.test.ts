@@ -134,26 +134,18 @@ describe("تنظیم غلط", () => {
   // این را یک آزمون دستی پیدا کرد، نه آزمون خودکار: خواندن سقف در خط وضعیت
   // بود و خطایش بیرون از هر guarded می‌افتاد، پس فرایند با stack trace
   // می‌مرد و کلاینت فقط «ارتباط قطع شد» می‌دید.
-  it("سقف نامعتبر را با جمله خوانا رد می‌کند، نه با stack trace", async () => {
-    const broken = await run(handshake, {
-      PAYAM_RESAN_MAX_MESSAGES: "30",
-    });
-
-    expect(broken.code).toBe(1);
-    expect(broken.stderr).toMatch(/سرور MCP پیام رسان بالا نیامد/);
-    expect(broken.stderr).toMatch(/PAYAM_RESAN_MAX_MESSAGES/);
-    expect(broken.stderr).not.toMatch(/\s+at\s/);
-    // حتی در شکست هم چیزی که پیام پروتکل نیست به stdout نمی‌رود.
-    expect(broken.stdout).toBe("");
-  }, 30_000);
-
-  it.each(["0", "-5", "abc", "99.5"])(
-    "مقدار %o را رد می‌کند",
+  it.each(["-1", "abc", "99.5"])(
+    "مقدار %o را با جمله خوانا رد می‌کند، نه با stack trace",
     async (value) => {
       const broken = await run(handshake, {
         PAYAM_RESAN_MAX_MESSAGES: value,
       });
+
       expect(broken.code).toBe(1);
+      expect(broken.stderr).toMatch(/سرور MCP پیام رسان بالا نیامد/);
+      expect(broken.stderr).toMatch(/PAYAM_RESAN_MAX_MESSAGES/);
+      expect(broken.stderr).not.toMatch(/\s+at\s/);
+      // حتی در شکست هم چیزی که پیام پروتکل نیست به stdout نمی‌رود.
       expect(broken.stdout).toBe("");
     },
     30_000,
@@ -164,6 +156,41 @@ describe("تنظیم غلط", () => {
 
     expect(fine.code).toBe(0);
     expect(fine.stderr).toMatch(/سقف این نشست 250 پیامک است/);
+  }, 30_000);
+});
+
+describe("سقف کوچک", () => {
+  // سقف زیر یک فراخوان پر، یک خواسته درست است نه یک اشتباه. سرور بالا می‌آید،
+  // هر یازده ابزار را اعلام می‌کند، و فقط در خط وضعیت پیامدش را می‌گوید.
+  it("سرور را از کار نمی‌اندازد", async () => {
+    const small = await run(
+      [...handshake, { jsonrpc: "2.0", id: 2, method: "tools/list" }],
+      { PAYAM_RESAN_MAX_MESSAGES: "30" },
+    );
+
+    expect(small.code).toBe(0);
+    const listed = small.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
+      .find((message) => message.id === 2);
+    const result = listed?.result as { tools: unknown[] };
+
+    expect(result.tools).toHaveLength(11);
+  }, 30_000);
+
+  it("در خط وضعیت می‌گوید ارسال گروهی بزرگ رد می‌شود", async () => {
+    const small = await run(handshake, { PAYAM_RESAN_MAX_MESSAGES: "30" });
+
+    expect(small.stderr).toMatch(/سقف این نشست 30 پیامک است/);
+    expect(small.stderr).toMatch(/کمتر از یک فراخوان پر/);
+  }, 30_000);
+
+  it("سقف صفر را می‌پذیرد و PAYAM_RESAN_READONLY را پیشنهاد می‌کند", async () => {
+    const none = await run(handshake, { PAYAM_RESAN_MAX_MESSAGES: "0" });
+
+    expect(none.code).toBe(0);
+    expect(none.stderr).toMatch(/PAYAM_RESAN_READONLY صریح‌تر است/);
   }, 30_000);
 });
 

@@ -6,7 +6,7 @@
 // می‌بندد. پس هر پیامی که برای آدم است باید به stderr برود.
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { ConfigurationError, chosenServer, serverLabel } from "./client.js";
-import { defaultSender, maxMessages, readOnly } from "./config.js";
+import { defaultSender, maxMessages, mostInOneCall, readOnly, } from "./config.js";
 import { createServer } from "./server.js";
 import { version } from "./version.js";
 // تنظیمات پیش از اتصال خوانده می‌شوند، نه بعد از آن.
@@ -19,6 +19,7 @@ try {
     const on = chosenServer();
     const locked = readOnly();
     const line = defaultSender();
+    const cap = locked ? null : maxMessages();
     banner = [
         `سرور MCP پیام رسان نسخه ${version} بالا آمد. سرور ${serverLabel[on]}.`,
         locked
@@ -26,7 +27,15 @@ try {
             : on === "sandbox"
                 ? " پیامکی ارسال نمی‌شود. برای ارسال واقعی PAYAM_RESAN_ENV=production بگذارید."
                 : " ارسال واقعی است و اعتبار مصرف می‌شود.",
-        locked ? "" : ` سقف این نشست ${maxMessages()} پیامک است.`,
+        cap === null ? "" : ` سقف این نشست ${cap} پیامک است.`,
+        // سقف کمتر از یک فراخوان پر کاملاً مجاز است و ممکن است دقیقاً همان چیزی
+        // باشد که کاربر خواسته. ولی گفتنش ارزش دارد، چون پیامدش را کسی که سقف
+        // را گذاشته شاید نسنجیده باشد.
+        cap !== null && cap > 0 && cap < mostInOneCall
+            ? ` این کمتر از یک فراخوان پر (${mostInOneCall} گیرنده) است، پس ارسال` +
+                ` گروهی بزرگ رد می‌شود.`
+            : "",
+        cap === 0 ? " یعنی هیچ ارسالی ممکن نیست؛ PAYAM_RESAN_READONLY صریح‌تر است." : "",
         locked || line === undefined ? "" : ` خط فرستنده پیش‌فرض: ${line}.`,
     ].join("");
 }

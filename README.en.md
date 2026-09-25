@@ -179,10 +179,15 @@ then refuses. Every send response reports what has been spent and what is left.
 }
 ```
 
-The unit is messages, not calls. One `SendBulk` carries up to 99 recipients, so
-a cap below 99 is rejected outright and the server refuses to start with a
-plain message saying why. The counter resets when the client restarts the
-server, and restarting is something a person does.
+The unit is messages, not calls. The counter resets when the client restarts
+the server, and restarting is something a person does.
+
+Any non-negative integer is allowed, small ones included. One `SendBulk`
+carries up to 99 recipients, so with a cap of 30 a large batch is refused — but
+that is precisely what setting a cap of 30 asked for. The server says so in its
+startup line, and the refusal tells the model how many recipients still fit.
+Zero means no sending at all; if that is the intent, `PAYAM_RESAN_READONLY`
+says it more plainly.
 
 **Four: read-only mode.** If this installation only ever reads status and
 credit, do not register the sending tools at all:

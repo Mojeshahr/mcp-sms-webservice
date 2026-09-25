@@ -106,6 +106,15 @@ where the API accepts one, and reserves budget before the network call, never
 after. `test/safety.test.ts` drives most of these across all six tools by
 name, so a tool that skips one fails there rather than in production.
 
+The cap accepts any non-negative integer, including values below the 99 a full
+call can carry. An earlier version enforced a floor of 99, reasoning that a
+server unable to complete one full call was useless. That reasoning came from
+an earlier per-minute design and does not hold for a budget: a cap of 30 means
+"no more than 30 messages in total", and refusing a 99-recipient call under it
+is the feature working. The floor also took down the read-only tools, which
+send nothing and have no business failing over a send cap. Do not reintroduce
+it.
+
 Budget is refunded only when the service answered with an error code, meaning
 the request arrived and was rejected. A network failure or timeout is not a
 refund: the service may have registered the send and lost the reply, and
