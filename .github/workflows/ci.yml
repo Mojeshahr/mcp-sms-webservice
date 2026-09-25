@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # کف پشتیبانی‌شده و آخرین نسخه پایدار. هر دو باید سبز باشند.
+        node: ['22.x', '24.x']
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      # جدول کدها از روی spec ساخته می‌شود. اگر دستی عوض شده باشد، اینجا
+      # معلوم می‌شود، نه وقتی مدل معنای یک کد خطا را اشتباه به کاربر گفت.
+      - name: جدول کدها با spec یکی است
+        run: npm run codes:check
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: build
+        run: npm run build
+
+      # dist داخل مخزن است تا نصب از گیت‌هاب بدون ابزار اضافه کار کند. پس
+      # خروجی ساخت باید همیشه با منبع یکی باشد، وگرنه کاربر کد قدیمی می‌گیرد.
+      - name: dist کامیت‌شده با src یکی است
+        run: |
+          if [ -n "$(git status --porcelain dist)" ]; then
+            echo "خروجی build با dist کامیت‌شده فرق دارد. npm run build را اجرا و نتیجه را کامیت کنید."
+            git --no-pager diff --stat dist
+            exit 1
+          fi
+
+      - name: test
+        run: npm run test

@@ -1,0 +1,30 @@
+{
+  "name": "StatusById",
+  "title": "وضعیت پیامک با شناسه سامانه",
+  "description": "وضعیت یک یا چند پیامک را با Id سامانه می‌گیرد، همان شناسه‌ای که متدهای\nارسال برگردانده‌اند.\n\nوضعیت بلافاصله نهایی نیست. هر درایه پاسخ یک disposition دارد که می‌گوید\nکار تمام است یا نه:\n\n  pending    هنوز در راه است، بعداً دوباره استعلام کنید\n  final      دیگر عوض نمی‌شود، استعلام را متوقف کنید\n  not-sent   اصلاً ارسال نشد، مانع را رفع کنید\n  not-found  این شناسه در حساب نیست\n\nوضعیت pending را دوباره استعلام کنید، نه دوباره ارسال. فاصله استعلام‌ها\nرا کمتر از چند دقیقه نگذارید، وگرنه به خطای ۲۰ می‌خورید.\n\nاگر شناسه سامانه را ندارید ولی هنگام ارسال UserTraceId داده‌اید، از\nStatusByUserTraceId استفاده کنید.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "ids": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^\\d+$"
+        },
+        "description": "شناسه‌های سامانه، به‌صورت رشته تا رقمی از دست نرود. مثال: [\"687330950172013\"]"
+      }
+    },
+    "required": [
+      "ids"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

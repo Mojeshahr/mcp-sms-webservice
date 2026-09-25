@@ -1,0 +1,61 @@
+{
+  "name": "SendTokenMulti",
+  "title": "ارسال یک قالب به چند گیرنده",
+  "description": "یک قالب واحد، چند گیرنده، و برای هر گیرنده مقادیر خودش.\n\nبرخلاف SendTokenSingle اینجا شناسه پی‌گیری پذیرفته می‌شود، پس اگر بعد\nاز ارسال باید وضعیت را دنبال کنید، حتی برای یک گیرنده هم این متد\nبهتر است.\n\nترتیب مقادیر از شماره جای‌گاه می‌آید، نه از جایی که در متن قالب دیده\nمی‌شود. در قالبی که متنش با {2} شروع شود و {1} بعد بیاید، باز هم درایه\nاول آرایه در {1} می‌نشیند.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "templateKey": {
+        "type": "string",
+        "minLength": 1,
+        "description": "کلید قالب تأییدشده، مشترک بین همه گیرندگان."
+      },
+      "recipients": {
+        "minItems": 1,
+        "maxItems": 99,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "destination": {
+              "type": "string",
+              "minLength": 1,
+              "description": "شماره گیرنده."
+            },
+            "parameters": {
+              "description": "مقادیر جای‌گاه‌های قالب برای همین گیرنده، به‌ترتیب.",
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "userTraceId": {
+              "description": "شناسه پی‌گیری دلخواه شما، فقط رقم.",
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          "required": [
+            "destination"
+          ]
+        },
+        "description": "حداکثر ۹۹ گیرنده."
+      }
+    },
+    "required": [
+      "templateKey",
+      "recipients"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

@@ -1,0 +1,148 @@
+// قرارداد stdio.
+//
+// تنها آزمونی که سرور ساخته‌شده را واقعاً به‌عنوان یک فرایند جدا اجرا می‌کند.
+// دلیلش یک چیز است: روی این ترابری، خروجی استاندارد کانال خود پروتکل است و
+// یک console.log سرگردان — چه در کد ما، چه در یک وابستگی — پیام‌های JSON-RPC
+// را خراب می‌کند. کلاینت آن را فقط به شکل «اتصال برقرار نشد» نشان می‌دهد،
+// بدون هیچ سرنخی. هیچ آزمون درون‌فرایندی این را نمی‌گیرد.
+
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { beforeAll, describe, expect, it } from "vitest";
+
+const built = fileURLToPath(new URL("../dist/index.js", import.meta.url));
+
+interface Run {
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly code: number | null;
+}
+
+/** سرور ساخته‌شده را اجرا می‌کند، چند پیام می‌دهد و stdin را می‌بندد. */
+function run(messages: unknown[], env: NodeJS.ProcessEnv = {}): Promise<Run> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [built], {
+      env: {
+        ...process.env,
+        PAYAM_RESAN_API_KEY: "123456-XXXXXXXXXXXXXXX",
+        PAYAM_RESAN_ENV: "",
+        ...env,
+      },
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk) => (stdout += chunk));
+    child.stderr.setEncoding("utf8").on("data", (chunk) => (stderr += chunk));
+    child.on("error", reject);
+    child.on("close", (code) => resolve({ stdout, stderr, code }));
+
+    for (const message of messages) {
+      child.stdin.write(JSON.stringify(message) + "\n");
+    }
+    child.stdin.end();
+  });
+}
+
+const handshake = [
+  {
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "smoke", version: "0.0.0" },
+    },
+  },
+  { jsonrpc: "2.0", method: "notifications/initialized" },
+];
+
+let session: Run;
+
+beforeAll(async () => {
+  if (!existsSync(built)) {
+    throw new Error("dist/index.js نیست. پیش از آزمون npm run build لازم است.");
+  }
+  session = await run([...handshake, { jsonrpc: "2.0", id: 2, method: "tools/list" }]);
+}, 30_000);
+
+describe("پاکی خروجی استاندارد", () => {
+  it("هر خط stdout یک پیام JSON-RPC معتبر است", () => {
+    const lines = session.stdout.trim().split("\n");
+    expect(lines.length).toBeGreaterThan(0);
+
+    for (const line of lines) {
+      // اگر اینجا بشکند، جایی یک console.log هست. متن خط می‌گوید کجا.
+      const message = JSON.parse(line) as { jsonrpc?: string };
+      expect(message.jsonrpc, line.slice(0, 120)).toBe("2.0");
+    }
+  });
+
+  it("هیچ پیامی نویسه سطر جدید تودرتو ندارد", () => {
+    // پروتکل می‌گوید پیام‌ها با سطر جدید جدا می‌شوند و خودشان نباید سطر
+    // جدید داشته باشند. تعداد خط‌ها باید با تعداد پیام‌ها یکی باشد.
+    const lines = session.stdout.trim().split("\n");
+    expect(lines.every((line) => line.trim().startsWith("{"))).toBe(true);
+  });
+
+  it("پیام آدم‌خوان به stderr می‌رود، نه stdout", () => {
+    expect(session.stderr).toMatch(/سرور MCP پیام رسان/);
+    expect(session.stdout).not.toMatch(/سرور MCP پیام رسان/);
+  });
+});
+
+describe("دست دادن", () => {
+  it("هر یازده ابزار را اعلام می‌کند", () => {
+    const listed = session.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
+      .find((message) => message.id === 2);
+
+    const result = listed?.result as { tools: Array<{ name: string }> };
+    expect(result.tools).toHaveLength(11);
+  });
+
+  it("نسخه سرور را با نام اعلام می‌کند", () => {
+    const initialized = session.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
+      .find((message) => message.id === 1);
+
+    const result = initialized?.result as {
+      serverInfo: { name: string; version: string };
+    };
+    expect(result.serverInfo.name).toBe("payam-resan");
+    expect(result.serverInfo.version).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+});
+
+describe("خاموش شدن", () => {
+  // بستن stdin تنها سیگنال قابل اتکای خاموش شدن است. سروری که پس از آن
+  // نمی‌میرد، پشت سر کلاینت فرایند جا می‌گذارد.
+  it("با بسته شدن stdin بی‌درنگ بیرون می‌آید", () => {
+    expect(session.code).toBe(0);
+  }, 10_000);
+});
+
+describe("انتخاب سرور", () => {
+  it("بدون متغیر محیطی، آزمایشی بودن را اعلام می‌کند", () => {
+    expect(session.stderr).toMatch(/آزمایشی/);
+    expect(session.stderr).toMatch(/پیامکی ارسال نمی‌شود/);
+  });
+
+  it("با production هشدار مصرف اعتبار می‌دهد", async () => {
+    const production = await run(handshake, {
+      PAYAM_RESAN_ENV: "production",
+    });
+
+    expect(production.stderr).toMatch(/عملیاتی/);
+    expect(production.stderr).toMatch(/اعتبار مصرف می‌شود/);
+    expect(production.stdout).not.toMatch(/عملیاتی/);
+  }, 30_000);
+});

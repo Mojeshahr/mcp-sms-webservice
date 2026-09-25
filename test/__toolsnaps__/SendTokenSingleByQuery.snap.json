@@ -1,0 +1,42 @@
+{
+  "name": "SendTokenSingleByQuery",
+  "title": "ارسال قالب به یک شماره با درخواست GET",
+  "description": "واریانت GET همان SendTokenSingle. همان قالب، همان گیرنده، همان نتیجه.\nتنها فرقش این است که کلید حساب و مقادیر قالب داخل نشانی می‌روند.\n\nپیش‌فرض شما باید SendTokenSingle باشد، نه این. اینجا اگر قالب رمز\nیک‌بارمصرف باشد، خود رمز در لاگ وب‌سرور و در تاریخچه هر واسطی که نشانی\nرا ببیند می‌ماند.\n\nاین ابزار وقتی معنا دارد که کاربر صریحاً واریانت GET را خواسته باشد،\nمثلاً چون دارد یک ادغام قدیمی را عیب‌یابی می‌کند و می‌خواهد همان\nدرخواستی را ببیند که سیستمش می‌فرستد.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "templateKey": {
+        "type": "string",
+        "minLength": 1,
+        "description": "کلید قالب تأییدشده، از TokenList."
+      },
+      "destination": {
+        "type": "string",
+        "minLength": 1,
+        "description": "شماره گیرنده."
+      },
+      "parameters": {
+        "description": "مقادیر جای‌گاه‌های قالب، به‌ترتیب. درایه اول در {1} می‌نشیند.",
+        "maxItems": 10,
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "templateKey",
+      "destination"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

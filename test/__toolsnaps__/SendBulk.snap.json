@@ -1,0 +1,59 @@
+{
+  "name": "SendBulk",
+  "title": "ارسال یک متن به چند گیرنده",
+  "description": "یک متن واحد به چند گیرنده، و برای هر گیرنده یک شناسه پی‌گیری که خودتان\nتعیین می‌کنید.\n\nروش پیشنهادی برای ارسال متن آزاد. دو برتری بر Send دارد: کلید در بدنه\nمی‌رود نه در نشانی، و شناسه پی‌گیری می‌پذیرد.\n\nشناسه پی‌گیری را جدی بگیرید. اگر درخواست timeout بخورد یا خطای ۱۰۰\nبدهد، تنها راه امن برای فهمیدن اینکه پیامک ثبت شده یا نه این است که\nهمان شناسه را به StatusByUserTraceId بدهید. بدون آن، فرستادن دوباره\nیعنی احتمال ارسال دوباره به گیرنده.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "متن پیامک، یکسان برای همه گیرندگان."
+      },
+      "sender": {
+        "type": "string",
+        "minLength": 1,
+        "description": "یکی از خطوط فعال حساب. فهرست را AccountInfo می‌دهد."
+      },
+      "recipients": {
+        "minItems": 1,
+        "maxItems": 99,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "destination": {
+              "type": "string",
+              "minLength": 1,
+              "description": "شماره گیرنده."
+            },
+            "userTraceId": {
+              "description": "شناسه پی‌گیری دلخواه شما برای همین گیرنده، فقط رقم.",
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          "required": [
+            "destination"
+          ]
+        },
+        "description": "حداکثر ۹۹ گیرنده."
+      }
+    },
+    "required": [
+      "text",
+      "sender",
+      "recipients"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

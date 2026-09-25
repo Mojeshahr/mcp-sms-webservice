@@ -1,0 +1,16 @@
+{
+  "name": "GetInbox",
+  "title": "پیامک‌های دریافتی",
+  "description": "پیامک‌هایی که کاربران به خطوط حساب فرستاده‌اند.\n\nاین یک استعلام است، نه webhook: سامانه چیزی به سرور شما نمی‌فرستد و\nباید خودتان دوره‌ای صدایش بزنید.\n\nنام فیلد فرستنده در پاسخ Form است، نه From. غلط املایی در خود سرویس\nاست و عمداً اصلاح نشده تا پاسخ با مستندات یکی بماند.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {}
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

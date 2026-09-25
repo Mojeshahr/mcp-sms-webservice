@@ -1,0 +1,45 @@
+{
+  "name": "Send",
+  "title": "ارسال متن با درخواست GET",
+  "description": "یک متن را به حداکثر ۹۹ گیرنده می‌فرستد. ساده‌ترین متد سرویس.\n\nبرای کار عملیاتی SendBulk را ترجیح بدهید. این متد GET است و کلید حساب\nرا داخل نشانی می‌گذارد، پس کلید در لاگ وب‌سرور و در هدر Referer ثبت\nمی‌شود. ضمناً اینجا نمی‌شود برای هر گیرنده شناسه پی‌گیری داد، و بدون\nشناسه پی‌گیری بعد از timeout هیچ راه امنی برای فهمیدن اینکه پیامک ثبت\nشده یا نه وجود ندارد.\n\nاین متد را وقتی به کار ببرید که کاربر صریحاً همین را خواسته باشد.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "متن پیامک."
+      },
+      "sender": {
+        "type": "string",
+        "minLength": 1,
+        "description": "یکی از خطوط فعال حساب. فهرست را AccountInfo می‌دهد."
+      },
+      "recipients": {
+        "minItems": 1,
+        "maxItems": 99,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "شماره گیرندگان. شکل 09121112222 و +989121112222 و اعداد فارسی هم پذیرفته و خودکار اصلاح می‌شود."
+      }
+    },
+    "required": [
+      "text",
+      "sender",
+      "recipients"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

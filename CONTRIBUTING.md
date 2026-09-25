@@ -92,7 +92,40 @@ argument, so an assistant has no way to ask for it in a conversation. No key,
 no real phone number and no customer name belongs in a file here. Example
 numbers are `9121112222` upward and the example key is `123456-XXXXXXXXXXXXXXX`.
 
+## Rule seven: every tool carries a schema snapshot and a response snapshot
+
+`test/__toolsnaps__/` holds the full declared schema of each of the eleven
+tools. Change a description, add a parameter, touch an annotation, and the
+snapshot turns into a reviewable diff instead of a silent change nobody sees
+until a model picks the wrong tool. Re-record deliberately:
+
+```bash
+npm run test:update
+```
+
+Then read the diff. A snapshot you regenerate without reading is worse than no
+snapshot, because it looks like review happened.
+
+Response snapshots live inline in `test/responses.test.ts`. They are read as
+product output: this is literally what the model sees. Only `fetch` is
+replaced; every other line is the real code path, including input validation,
+number normalisation and envelope unwrapping. Never mock our own modules.
+
+`test/stdio.test.ts` is the one test that spawns the built server as a real
+process. It is the only thing that catches a stray `console.log` — in our code
+or in a dependency — corrupting the protocol stream. If you are ever tempted
+to skip a test run, do not skip this one.
+
 ## Before every commit
+
+```bash
+npm run typecheck # src, tests and the vitest config
+npm test          # builds first, then runs all five files
+```
+
+`npm test` runs `npm run build` beforehand, because the stdio test executes
+`dist/index.js`. CI additionally fails if the committed `dist/` differs from a
+fresh build.
 
 ```bash
 npm run build     # runs the drift check, then tsc

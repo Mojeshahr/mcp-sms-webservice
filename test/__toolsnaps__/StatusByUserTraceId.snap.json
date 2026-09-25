@@ -1,0 +1,30 @@
+{
+  "name": "StatusByUserTraceId",
+  "title": "وضعیت پیامک با شناسه پی‌گیری خودتان",
+  "description": "همان StatusById، ولی با شناسه‌هایی که خودتان هنگام ارسال تعیین\nکرده‌اید.\n\nیک کاربرد مهم دارد: بعد از timeout یا خطای ۱۰۰ نباید کورکورانه دوباره\nفرستاد، چون ممکن است پیامک ثبت شده باشد. اگر هنگام ارسال UserTraceId\nداده باشید، این متد می‌گوید ثبت شده یا نه. این تنها راه امن است.\n\nمعنای disposition در پاسخ همان است که در StatusById.\n\nاگر پیامکی بدون شناسه پی‌گیری فرستاده شده باشد، سرویس در این فیلد همان\nId سامانه را برمی‌گرداند، نه null. پس نبودن شناسه را از روی این فیلد\nتشخیص ندهید.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "userTraceIds": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^\\d+$"
+        },
+        "description": "شناسه‌های پی‌گیری خودتان، به‌صورت رشته. مثال: [\"45001\"]"
+      }
+    },
+    "required": [
+      "userTraceIds"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

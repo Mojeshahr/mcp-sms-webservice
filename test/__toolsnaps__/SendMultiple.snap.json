@@ -1,0 +1,59 @@
+{
+  "name": "SendMultiple",
+  "title": "ارسال متن‌های متفاوت به گیرندگان متفاوت",
+  "description": "هر گیرنده متن و خط فرستنده خودش را دارد. برای پیام‌های شخصی‌سازی‌شده\nکه با یک قالب ثابت پوشش داده نمی‌شوند.\n\nاگر متن همه گیرندگان یکی است، SendBulk را به کار ببرید؛ همان کار را با\nورودی کوچک‌تر انجام می‌دهد.\n\nاگر متن‌ها فقط در چند مقدار با هم فرق دارند و یک قالب تأییدشده برایشان\nهست، SendTokenMulti مناسب‌تر است.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "recipients": {
+        "minItems": 1,
+        "maxItems": 99,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "destination": {
+              "type": "string",
+              "minLength": 1,
+              "description": "شماره گیرنده."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "متن اختصاصی همین گیرنده."
+            },
+            "sender": {
+              "type": "string",
+              "minLength": 1,
+              "description": "خط فرستنده برای همین گیرنده."
+            },
+            "userTraceId": {
+              "description": "شناسه پی‌گیری دلخواه شما، فقط رقم.",
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          "required": [
+            "destination",
+            "text",
+            "sender"
+          ]
+        },
+        "description": "حداکثر ۹۹ گیرنده، هر کدام با متن و خط فرستنده خودش."
+      }
+    },
+    "required": [
+      "recipients"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "SendTokenSingle",
+  "title": "ارسال قالب به یک شماره",
+  "description": "مسیر معمول رمز یک‌بارمصرف. یک قالب تأییدشده را با مقادیرش به یک شماره\nمی‌فرستد. خط فرستنده را سامانه از روی خود قالب انتخاب می‌کند، پس اینجا\nشماره فرستنده ورودی ندارد.\n\nکلید قالب را از TokenList بگیرید. فقط قالبی که sendable آن true است\nکار می‌کند.\n\nبرای رمز یک‌بارمصرف همین ابزار درست است، نه SendTokenSingleByQuery.\nاین یکی مقادیر را در بدنه درخواست می‌فرستد، پس خود رمز در نشانی و در\nلاگ وب‌سرور ثبت نمی‌شود.\n\nاین متد شناسه پی‌گیری نمی‌پذیرد و UserTraceId پاسخ همیشه null است. اگر\nشناسه پی‌گیری لازم دارید، SendTokenMulti را حتی برای یک گیرنده هم\nمی‌شود به کار برد.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "templateKey": {
+        "type": "string",
+        "minLength": 1,
+        "description": "کلید قالب تأییدشده، از TokenList. به بزرگ و کوچک بودن حروف حساس نیست."
+      },
+      "destination": {
+        "type": "string",
+        "minLength": 1,
+        "description": "شماره گیرنده."
+      },
+      "parameters": {
+        "description": "مقادیر جای‌گاه‌های قالب، به‌ترتیب. درایه اول در {1} می‌نشیند، دومی در {2} و همین‌طور تا حداکثر ده‌تا. فقط به تعداد جای‌گاه‌های خود قالب مقدار بدهید.",
+        "maxItems": 10,
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "templateKey",
+      "destination"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}
