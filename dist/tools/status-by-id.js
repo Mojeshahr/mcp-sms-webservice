@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { statusOutput } from "../output.js";
 import { call, toId } from "../client.js";
 import { done, failed, guarded } from "../reply.js";
 import { shapeStatuses } from "../status.js";
@@ -32,6 +33,7 @@ export function registerStatusById(server) {
                 .describe("شناسه‌های سامانه، به‌صورت رشته تا رقمی از دست نرود. مثال: " +
                 '["687330950172013"]'),
         },
+        outputSchema: statusOutput,
         annotations: { readOnlyHint: true, openWorldHint: true },
     }, async ({ ids }) => guarded(async () => {
         const answer = await call("StatusById", {

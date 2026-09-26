@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { refund } from "../budget.js";
+import { sendingOutput } from "../output.js";
 import { call, toId } from "../client.js";
 import { changes, normalizeRecipient } from "../numbers.js";
 import { doneSent, failed, guarded } from "../reply.js";
@@ -63,6 +64,7 @@ export function registerSendBulk(server: McpServer): void {
               "نتیجه نرمال‌سازی و تعداد پیامک گزارش می‌شود.",
           ),
       },
+      outputSchema: sendingOutput,
       annotations: {
         readOnlyHint: false,
         destructiveHint: true,

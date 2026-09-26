@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
+import { tokenListOutput } from "../output.js";
 import { call, chosenServer } from "../client.js";
 import { describeTemplateStatus } from "../codes.js";
 import { done, failed, guarded } from "../reply.js";
@@ -26,6 +27,7 @@ export function registerTokenList(server: McpServer): void {
         "این متد روی سرور آزمایشی پیاده نشده و ۴۰۴ می‌دهد، پس همیشه از سرور",
         "عملیاتی خوانده می‌شود. چیزی نمی‌فرستد و اعتباری مصرف نمی‌کند.",
       ].join("\n"),
+      outputSchema: tokenListOutput,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     async () =>

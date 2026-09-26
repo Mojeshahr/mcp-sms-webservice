@@ -4,7 +4,7 @@
 // بیندازد. همان درسی که هشدار سندباکس داد؛ وقتی کار به خود ابزارها سپرده
 // شد، ابزارهای خواندنی از قلم افتادند.
 import { z } from "zod";
-import { ConfigurationError } from "./client.js";
+import { ConfigurationError, chosenServer, serverLabel } from "./client.js";
 import { defaultSender } from "./config.js";
 import { normalizeSender } from "./numbers.js";
 import { remaining, reserve, spentSoFar } from "./budget.js";
@@ -68,6 +68,9 @@ export function budgetLine() {
 export function dryRunReport(detail) {
     return planned({
         dryRun: true,
+        // پیش‌نمایشی که نگوید برای کدام سرور است، نیمی از کارش را نکرده: کاربر
+        // باید بداند ارسال واقعی پیامک می‌فرستد یا به سندباکس می‌رود.
+        server: serverLabel[chosenServer()],
         note: "هیچ چیزی فرستاده نشد و هیچ اعتباری مصرف نشد. این فقط نشان می‌دهد ارسال " +
             "واقعی چه شکلی می‌بود. برای فرستادن، همین فراخوان را بدون dryRun تکرار " +
             "کنید.",

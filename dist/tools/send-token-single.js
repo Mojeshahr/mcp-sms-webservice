@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { refund } from "../budget.js";
+import { sendingOutput } from "../output.js";
 import { call, toId } from "../client.js";
 import { normalizeRecipient } from "../numbers.js";
 import { doneSent, failed, guarded } from "../reply.js";
@@ -44,6 +45,7 @@ export function registerSendTokenSingle(server) {
                 .describe("با true هیچ پیامکی نمی‌رود و هیچ اعتباری مصرف نمی‌شود؛ فقط " +
                 "نتیجه نرمال‌سازی گزارش می‌شود."),
         },
+        outputSchema: sendingOutput,
         annotations: {
             readOnlyHint: false,
             destructiveHint: true,

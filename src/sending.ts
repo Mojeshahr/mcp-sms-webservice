@@ -6,7 +6,7 @@
 
 import { z } from "zod";
 
-import { ConfigurationError } from "./client.js";
+import { ConfigurationError, chosenServer, serverLabel } from "./client.js";
 import { defaultSender } from "./config.js";
 import { normalizeSender } from "./numbers.js";
 import { remaining, reserve, spentSoFar } from "./budget.js";
@@ -84,6 +84,9 @@ export function budgetLine(): Record<string, unknown> {
 export function dryRunReport(detail: Record<string, unknown>) {
   return planned({
     dryRun: true,
+    // پیش‌نمایشی که نگوید برای کدام سرور است، نیمی از کارش را نکرده: کاربر
+    // باید بداند ارسال واقعی پیامک می‌فرستد یا به سندباکس می‌رود.
+    server: serverLabel[chosenServer()],
     note:
       "هیچ چیزی فرستاده نشد و هیچ اعتباری مصرف نشد. این فقط نشان می‌دهد ارسال " +
       "واقعی چه شکلی می‌بود. برای فرستادن، همین فراخوان را بدون dryRun تکرار " +

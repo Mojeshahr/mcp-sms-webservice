@@ -20,6 +20,86 @@
     ],
     "$schema": "http://json-schema.org/draft-07/schema#"
   },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string",
+        "description": "«آزمایشی» یا «عملیاتی»."
+      },
+      "warning": {
+        "description": "فقط روی سرور آزمایشی: همه مقادیر این پاسخ ساختگی‌اند.",
+        "type": "string"
+      },
+      "note": {
+        "description": "توضیح موردی همین فراخوان.",
+        "type": "string"
+      },
+      "Result": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "Id": {
+              "description": "شناسه سامانه.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "UserTraceId": {
+              "description": "شناسه پی‌گیری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "StatusCode": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "Status": {
+              "description": "متن خود سرویس.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "meaning": {
+              "type": "string",
+              "description": "معنای کد وضعیت."
+            },
+            "action": {
+              "type": "string",
+              "description": "کاری که باید کرد."
+            },
+            "disposition": {
+              "type": "string",
+              "description": "pending یعنی بعداً دوباره استعلام کنید، final یعنی متوقف شوید، not-sent یعنی اصلاً نرفت، not-found یعنی این شناسه در حساب نیست."
+            }
+          },
+          "required": [
+            "Id",
+            "UserTraceId",
+            "StatusCode",
+            "Status",
+            "meaning",
+            "action",
+            "disposition"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "server",
+      "Result"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
   "annotations": {
     "readOnlyHint": true,
     "openWorldHint": true

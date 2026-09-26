@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { statusOutput } from "../output.js";
 import { call, toId } from "../client.js";
 import { done, failed, guarded } from "../reply.js";
 import { shapeStatuses, type StatusItem } from "../status.js";
@@ -41,6 +42,7 @@ export function registerStatusById(server: McpServer): void {
               '["687330950172013"]',
           ),
       },
+      outputSchema: statusOutput,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     async ({ ids }) =>

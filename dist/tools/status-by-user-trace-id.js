@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { statusOutput } from "../output.js";
 import { call, toId } from "../client.js";
 import { done, failed, guarded } from "../reply.js";
 import { shapeStatuses } from "../status.js";
@@ -27,6 +28,7 @@ export function registerStatusByUserTraceId(server) {
                 .min(1)
                 .describe('شناسه‌های پی‌گیری خودتان، به‌صورت رشته. مثال: ["45001"]'),
         },
+        outputSchema: statusOutput,
         annotations: { readOnlyHint: true, openWorldHint: true },
     }, async ({ userTraceIds }) => guarded(async () => {
         const answer = await call("StatusByUserTraceId", {

@@ -6,6 +6,81 @@
     "type": "object",
     "properties": {}
   },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string",
+        "description": "«آزمایشی» یا «عملیاتی»."
+      },
+      "warning": {
+        "description": "فقط روی سرور آزمایشی: همه مقادیر این پاسخ ساختگی‌اند.",
+        "type": "string"
+      },
+      "note": {
+        "description": "توضیح موردی همین فراخوان.",
+        "type": "string"
+      },
+      "Result": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "Key": {
+              "description": "همان TemplateKey برای ارسال قالب.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "TextTemplate": {
+              "description": "متن قالب با جای‌گاه‌هایش.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "VoiceTemplate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "Status": {
+              "description": "کد وضعیت تأیید.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "meaning": {
+              "type": "string",
+              "description": "معنای همان کد."
+            },
+            "sendable": {
+              "type": "boolean",
+              "description": "فقط با true قابل ارسال است. بقیه شکست می‌خورند."
+            }
+          },
+          "required": [
+            "Key",
+            "TextTemplate",
+            "VoiceTemplate",
+            "Status",
+            "meaning",
+            "sendable"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "server",
+      "Result"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
   "annotations": {
     "readOnlyHint": true,
     "openWorldHint": true

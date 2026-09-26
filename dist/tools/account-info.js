@@ -1,3 +1,4 @@
+import { accountInfoOutput } from "../output.js";
 import { call } from "../client.js";
 import { done, failed, guarded } from "../reply.js";
 export function registerAccountInfo(server) {
@@ -17,6 +18,7 @@ export function registerAccountInfo(server) {
             "",
             "اگر شماره فرستنده را نمی‌دانید، پیش از هر ارسالی این را صدا بزنید.",
         ].join("\n"),
+        outputSchema: accountInfoOutput,
         annotations: { readOnlyHint: true, openWorldHint: true },
     }, async () => guarded(async () => {
         const answer = await call("AccountInfo");

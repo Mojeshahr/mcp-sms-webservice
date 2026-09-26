@@ -53,6 +53,156 @@
     ],
     "$schema": "http://json-schema.org/draft-07/schema#"
   },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string",
+        "description": "«آزمایشی» یا «عملیاتی»."
+      },
+      "warning": {
+        "description": "فقط روی سرور آزمایشی: همه مقادیر این پاسخ ساختگی‌اند.",
+        "type": "string"
+      },
+      "note": {
+        "description": "توضیح موردی همین فراخوان.",
+        "type": "string"
+      },
+      "dryRun": {
+        "description": "اگر true بود، هیچ چیزی فرستاده نشد و این فقط پیش‌نمایش است.",
+        "type": "boolean"
+      },
+      "normalized": {
+        "description": "فقط شماره‌هایی که واقعاً عوض شدند. اگر هیچ‌کدام، این فیلد نمی‌آید.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "given": {
+              "type": "string",
+              "description": "آنچه داده شد."
+            },
+            "sent": {
+              "type": "string",
+              "description": "آنچه واقعاً فرستاده شد."
+            }
+          },
+          "required": [
+            "given",
+            "sent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "messages": {
+        "description": "تعداد پیامک این فراخوان. فقط در پیش‌نمایش می‌آید.",
+        "type": "number"
+      },
+      "textLength": {
+        "description": "طول متن، فقط در پیش‌نمایش.",
+        "type": "number"
+      },
+      "Sender": {
+        "description": "خط فرستنده پس از نرمال‌سازی.",
+        "type": "string"
+      },
+      "TemplateKey": {
+        "description": "کلید قالب، در ابزارهای قالب.",
+        "type": "string"
+      },
+      "Destination": {
+        "description": "گیرنده، در ابزارهای تک‌گیرنده.",
+        "type": "string"
+      },
+      "parameters": {
+        "description": "مقادیر جای‌گاه قالب، فقط در پیش‌نمایش.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "recipients": {
+        "description": "گیرندگان پس از نرمال‌سازی. فقط در پیش‌نمایش.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "Result": {
+        "description": "نتیجه ارسال واقعی. در پیش‌نمایش نمی‌آید.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "Id": {
+              "description": "شناسه سامانه، رشته چون int64 است. به StatusById بدهید.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "UserTraceId": {
+              "description": "شناسه پی‌گیری. به StatusByUserTraceId بدهید.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "Sender": {
+              "description": "خطی که پیامک از آن رفت.",
+              "type": "string"
+            },
+            "FinalText": {
+              "description": "متن نهایی پس از پر شدن قالب.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "Id",
+            "UserTraceId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "traceIdsMintedByServer": {
+        "description": "اگر آمد، شناسه‌های پی‌گیری را سرور ساخته است.",
+        "type": "string"
+      },
+      "note2": {
+        "description": "توضیح دوم، در ابزارهای قالب.",
+        "type": "string"
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number",
+            "description": "پیامک مصرف‌شده تا اینجا."
+          },
+          "remaining": {
+            "type": "number",
+            "description": "پیامکی که تا سقف مانده."
+          }
+        },
+        "required": [
+          "sent",
+          "remaining"
+        ],
+        "additionalProperties": false,
+        "description": "بودجه این نشست. با ری‌استارت کلاینت صفر می‌شود."
+      }
+    },
+    "required": [
+      "server",
+      "budget"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
   "annotations": {
     "readOnlyHint": false,
     "destructiveHint": true,

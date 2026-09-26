@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { refund } from "../budget.js";
+import { sendingOutput } from "../output.js";
 import { call } from "../client.js";
 import { changes, normalizeRecipient } from "../numbers.js";
 import { doneSent, failed, guarded } from "../reply.js";
@@ -34,6 +35,7 @@ export function registerSend(server) {
                 .describe("با true هیچ پیامکی نمی‌رود و هیچ اعتباری مصرف نمی‌شود؛ فقط " +
                 "نتیجه نرمال‌سازی و تعداد پیامک گزارش می‌شود."),
         },
+        outputSchema: sendingOutput,
         annotations: {
             readOnlyHint: false,
             destructiveHint: true,
@@ -51,7 +53,9 @@ export function registerSend(server) {
                 messages: numbers.length,
                 textLength: text.length,
                 ...(moved.length ? { normalized: moved } : {}),
-                recipients: numbers,
+                // همان شکلی که پنج ابزار ارسال دیگر می‌دهند. این متد شناسه
+                // پی‌گیری ندارد، پس درایه‌ها فقط گیرنده دارند.
+                recipients: numbers.map((number) => ({ Destination: number })),
                 warning: "این متد شناسه پی‌گیری نمی‌پذیرد. اگر ارسال واقعی timeout بخورد، " +
                     "راهی برای فهمیدن اینکه ثبت شده یا نه نخواهید داشت. SendBulk این " +
                     "مشکل را ندارد.",

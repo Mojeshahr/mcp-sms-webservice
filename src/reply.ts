@@ -13,10 +13,16 @@ import {
   type ServerName,
 } from "./client.js";
 
-function block(payload: unknown, isError: boolean): CallToolResult {
+// موفقیت هم متن می‌دهد هم structuredContent، و هر دو از یک شیء ساخته می‌شوند
+// تا نتوانند از هم دور بیفتند. شکست فقط متن می‌دهد: پروتکل نتیجه‌های isError
+// را از اعتبارسنجی شِمای خروجی معاف می‌کند، و شکل خطا با شکل موفقیت یکی نیست.
+function block(
+  payload: Record<string, unknown>,
+  isError: boolean,
+): CallToolResult {
   return {
     content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
-    ...(isError ? { isError: true } : {}),
+    ...(isError ? { isError: true } : { structuredContent: payload }),
   };
 }
 

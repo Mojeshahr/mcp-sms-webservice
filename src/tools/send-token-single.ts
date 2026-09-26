@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { refund } from "../budget.js";
+import { sendingOutput } from "../output.js";
 import { call, toId } from "../client.js";
 import { normalizeRecipient } from "../numbers.js";
 import { doneSent, failed, guarded } from "../reply.js";
@@ -53,6 +54,7 @@ export function registerSendTokenSingle(server: McpServer): void {
               "نتیجه نرمال‌سازی گزارش می‌شود.",
           ),
       },
+      outputSchema: sendingOutput,
       annotations: {
         readOnlyHint: false,
         destructiveHint: true,

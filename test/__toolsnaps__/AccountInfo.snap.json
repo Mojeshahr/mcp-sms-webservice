@@ -6,6 +6,49 @@
     "type": "object",
     "properties": {}
   },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string",
+        "description": "«آزمایشی» یا «عملیاتی»."
+      },
+      "warning": {
+        "description": "فقط روی سرور آزمایشی: همه مقادیر این پاسخ ساختگی‌اند.",
+        "type": "string"
+      },
+      "note": {
+        "description": "توضیح موردی همین فراخوان.",
+        "type": "string"
+      },
+      "Credit": {
+        "description": "اعتبار باقی‌مانده.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "creditUnit": {
+        "type": "string",
+        "description": "واحد اعتبار. همیشه «واحد»؛ ریال و تومان هر دو حدس‌اند."
+      },
+      "AvailableSenders": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "خطوطی که می‌توانند فرستنده باشند. رشته، چون int64 هستند."
+      }
+    },
+    "required": [
+      "server",
+      "Credit",
+      "creditUnit",
+      "AvailableSenders"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
   "annotations": {
     "readOnlyHint": true,
     "openWorldHint": true

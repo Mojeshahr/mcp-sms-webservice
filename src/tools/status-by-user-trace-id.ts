@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { statusOutput } from "../output.js";
 import { call, toId } from "../client.js";
 import { done, failed, guarded } from "../reply.js";
 import { shapeStatuses, type StatusItem } from "../status.js";
@@ -36,6 +37,7 @@ export function registerStatusByUserTraceId(server: McpServer): void {
             'شناسه‌های پی‌گیری خودتان، به‌صورت رشته. مثال: ["45001"]',
           ),
       },
+      outputSchema: statusOutput,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     async ({ userTraceIds }) =>

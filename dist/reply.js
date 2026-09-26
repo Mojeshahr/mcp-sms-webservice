@@ -4,10 +4,13 @@
 // اضافه می‌کنیم و با حرف کوچک شروع می‌شوند. این‌طور کسی که صفحه مرجع را باز
 // کرده همان نام‌ها را می‌بیند، و چیزی که ما افزوده‌ایم هم قابل تشخیص است.
 import { ConfigurationError, serverLabel, } from "./client.js";
+// موفقیت هم متن می‌دهد هم structuredContent، و هر دو از یک شیء ساخته می‌شوند
+// تا نتوانند از هم دور بیفتند. شکست فقط متن می‌دهد: پروتکل نتیجه‌های isError
+// را از اعتبارسنجی شِمای خروجی معاف می‌کند، و شکل خطا با شکل موفقیت یکی نیست.
 function block(payload, isError) {
     return {
         content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
-        ...(isError ? { isError: true } : {}),
+        ...(isError ? { isError: true } : { structuredContent: payload }),
     };
 }
 // هشدار سندباکس اینجا ساخته می‌شود، نه در ابزارها. اولین بار که این کار به

@@ -1,3 +1,4 @@
+import { tokenListOutput } from "../output.js";
 import { call, chosenServer } from "../client.js";
 import { describeTemplateStatus } from "../codes.js";
 import { done, failed, guarded } from "../reply.js";
@@ -14,6 +15,7 @@ export function registerTokenList(server) {
             "این متد روی سرور آزمایشی پیاده نشده و ۴۰۴ می‌دهد، پس همیشه از سرور",
             "عملیاتی خوانده می‌شود. چیزی نمی‌فرستد و اعتباری مصرف نمی‌کند.",
         ].join("\n"),
+        outputSchema: tokenListOutput,
         annotations: { readOnlyHint: true, openWorldHint: true },
     }, async () => guarded(async () => {
         // تنها متدی که از پیش‌فرض سندباکس مستثنا است. spec می‌گوید روی سرور

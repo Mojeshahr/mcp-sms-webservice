@@ -120,7 +120,24 @@ the request arrived and was rejected. A network failure or timeout is not a
 refund: the service may have registered the send and lost the reply, and
 undercounting spend is worse than overcounting it.
 
-## Rule eight: every tool carries a schema snapshot and a response snapshot
+## Rule eight: the text and the structured data are one payload
+
+Every tool declares an `outputSchema` in `src/output.ts`, and `reply.ts` builds
+the text block and `structuredContent` from the same object. Never assemble them
+separately. `structuredContent` is the source of truth; the text is a readable
+view of it, and a field present in only one of them is a bug.
+
+The SDK validates `structuredContent` against the declared schema, so a drift
+becomes a failing tool call rather than a silent inconsistency. That is not
+theoretical: it is how the `Send` tool's dry run was caught returning recipients
+as an array of strings while the other five returned an array of objects.
+
+Failures are the exception, deliberately. An `isError` result carries text only,
+because the protocol exempts error results from output-schema validation and the
+error shape is not the success shape. A model reads a failure as guidance, not
+as data to chain.
+
+## Rule nine: every tool carries a schema snapshot and a response snapshot
 
 `test/__toolsnaps__/` holds the full declared schema of each of the eleven
 tools. Change a description, add a parameter, touch an annotation, and the
