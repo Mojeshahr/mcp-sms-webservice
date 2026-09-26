@@ -43,7 +43,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mojeshahr/mcp-sms-webservice.git"
+    "url": "git+https://github.com/Mojeshahr/mcp-sms-webservice.git"
   },
   "homepage": "https://docs.payam-resan.com",
   "keywords": [
@@ -53,5 +53,8 @@
     "sms-api",
     "payam-resan",
     "iran"
-  ]
+  ],
+  "bugs": {
+    "url": "https://github.com/Mojeshahr/mcp-sms-webservice/issues"
+  }
 }
