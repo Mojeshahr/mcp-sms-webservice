@@ -120,6 +120,43 @@ describe("دست دادن", () => {
     expect(result.serverInfo.name).toBe("payam-resan");
     expect(result.serverInfo.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
+
+  // این فیلدها را کلاینت به آدم نشان می‌دهد و تقریباً هیچ سروری پرشان
+  // نمی‌کند. نسخه هم باید با package.json یکی باشد، چون در دو جا نوشتنش
+  // یعنی روزی از هم دور می‌افتند.
+  it("عنوان و نشانی و توضیح را هم اعلام می‌کند", () => {
+    const initialized = session.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
+      .find((message) => message.id === 1);
+
+    const info = (initialized?.result as { serverInfo: Record<string, unknown> })
+      .serverInfo;
+
+    expect(info.title).toBeTruthy();
+    expect(info.websiteUrl).toMatch(/^https:\/\//);
+    expect(info.description).toBeTruthy();
+    // آیکون عمداً نیست: نشانی مرده از نبودن آیکون بدتر است.
+    expect(info.icons).toBeUndefined();
+  });
+
+  it("نسخه اعلام‌شده همان نسخه package.json است", async () => {
+    const { version } = (await import("../package.json", {
+      with: { type: "json" },
+    })) as unknown as { version: string };
+
+    const initialized = session.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
+      .find((message) => message.id === 1);
+    const info = (initialized?.result as {
+      serverInfo: { version: string };
+    }).serverInfo;
+
+    expect(info.version).toBe(version);
+  });
 });
 
 describe("خاموش شدن", () => {

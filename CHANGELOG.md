@@ -1,0 +1,84 @@
+# Changelog
+
+Notable changes to the Payam Resan MCP server. Format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/).
+
+The entries that matter most to you are the ones that break an existing setup:
+renamed tools, changed tool arguments, and new or renamed environment
+variables. Those are called out first in every release.
+
+## [0.2.0] — 2026-09-26
+
+### Environment variables
+
+- **`PAYAM_RESAN_SENDER`** now works. It was documented in `.env.example` but
+  no code read it. Set it and the `sender` argument becomes optional on every
+  sending tool, falling back to that line; pass a line explicitly and it wins.
+- **`PAYAM_RESAN_READONLY`** added. Set to `1`, `true` or `yes` and the six
+  sending tools are not registered at all — an assistant sees five tools
+  instead of eleven. Off by default, so an existing setup is unaffected.
+- **`PAYAM_RESAN_MAX_MESSAGES`** added, default `1000`. A cap on the total
+  messages one server process will send, counted in messages rather than
+  calls. Any non-negative integer is accepted. Invalid values now stop the
+  server at startup with a plain sentence on stderr instead of a stack trace.
+
+### Tool arguments
+
+- **`dryRun`** added to all six sending tools. With `true`, no request reaches
+  the service and no credit is spent; the response reports the normalised
+  recipients, the message count, the sender line and which server the real
+  send would have used. Validation is identical to a real send.
+- **`userTraceId`** is still optional, but omitting it no longer means going
+  without one: the server mints a trace id and returns it. This is the only
+  safe recovery from a request that never answered, and a model that omitted
+  the field previously had no recovery path at all. Applies to `SendBulk`,
+  `SendMultiple` and `SendTokenMulti`; the other three methods accept no trace
+  id, which is the service's own limitation.
+
+### Added
+
+- Every tool now declares an `outputSchema` and returns `structuredContent`
+  alongside the text block, both built from one object so they cannot drift.
+  Successful results only — error results carry text alone, which the protocol
+  permits and which keeps the error shape out of the success schema.
+- Every send response reports `budget` with what has been spent and what
+  remains.
+- `GetInbox` reports `count`, and warns above fifty messages that relaying all
+  of them will fill the conversation's context. The response is never
+  truncated: the service has no pagination and no reliable ordering, so cutting
+  it would hide messages permanently.
+- `serverInfo` now carries `title`, `websiteUrl` and `description`, which
+  clients display to people.
+- A test suite: 220 tests over seven files, including a schema snapshot per
+  tool and one test that spawns the built server as a real process to prove its
+  standard output carries nothing but JSON-RPC.
+- A GitHub Actions workflow running the code-table drift check, typecheck,
+  build, a committed-`dist` freshness check and the tests on Node 22 and 24.
+
+### Fixed
+
+- `GetInbox`'s guidance was backwards. `AGENTS.md` claimed the service hands
+  over each message once; it does not — a call may return messages already
+  seen, and the `Id` has to be checked before acting on one. A model following
+  the old text avoided the tool over a hazard that does not exist while walking
+  into the one that does, processing the same «لغو» repeatedly. The tool
+  description now says so, and also marks inbound text as third-party data
+  rather than instruction.
+- `Send`'s dry run returned recipients as an array of strings where the other
+  five sending tools returned an array of objects. Declaring output schemas
+  turned that inconsistency into a failing call.
+
+### Changed
+
+- `@modelcontextprotocol/sdk` to `^1.30.1`.
+- Server construction moved out of `src/index.ts` into `src/server.ts`, so it
+  no longer requires a transport. Tests build a server without claiming stdio,
+  and the factory shape is what a future SDK v2 migration wants anyway.
+
+## [0.1.0] — 2026-09-15
+
+First working version. Eleven tools, one per method of the version 3 web
+service, with error and status code tables generated from the vendored
+OpenAPI description. Sandbox by default. Installable straight from GitHub with
+`npx github:Mojeshahr/mcp-sms-webservice`; not published to npm.

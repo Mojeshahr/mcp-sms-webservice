@@ -17,7 +17,21 @@ import { registerStatusByUserTraceId } from "./tools/status-by-user-trace-id.js"
 import { registerTokenList } from "./tools/token-list.js";
 import { version } from "./version.js";
 export function createServer() {
-    const server = new McpServer({ name: "payam-resan", version });
+    // نام برنامه‌ای است و عوض نمی‌شود؛ کلاینت‌ها با آن سرور را می‌شناسند. بقیه
+    // فیلدها از ۲۰۲۵-۱۱-۲۵ به پروتکل اضافه شده‌اند و تقریباً هیچ سروری پرشان
+    // نمی‌کند، در حالی که کلاینت همین‌ها را به آدم نشان می‌دهد.
+    //
+    // icons عمداً نیست: می‌خواهد یک نشانی زنده، و نشانی مرده از نبودن آیکون
+    // بدتر است. جایش وقتی است که مخزن عمومی شود.
+    const server = new McpServer({
+        name: "payam-resan",
+        title: "وب‌سرویس پیامکی پیام رسان",
+        version,
+        websiteUrl: "https://docs.payam-resan.com",
+        description: "ارسال پیامک و گزارش تحویل روی وب‌سرویس پیام رسان: متن آزاد، قالب " +
+            "تأییدشده، وضعیت ارسال، اعتبار حساب و پیامک‌های دریافتی. پیش‌فرض روی " +
+            "سرور آزمایشی است و چیزی نمی‌فرستد.",
+    });
     // ترتیب ثبت، ترتیبی است که کلاینت در tools/list می‌بیند: اول متدهایی که
     // چیزی نمی‌فرستند، بعد ارسال متن، بعد ارسال قالب. نسخه ۲۰۲۶ پروتکل هم
     // می‌گوید این ترتیب باید بین اجراها ثابت بماند.
