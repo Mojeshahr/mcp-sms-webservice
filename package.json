@@ -1,8 +1,11 @@
 {
-  "name": "payam-resan-mcp",
+  "name": "@payam-resan/mcp",
   "version": "0.2.0",
   "description": "MCP server for the Payam Resan SMS web service",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"

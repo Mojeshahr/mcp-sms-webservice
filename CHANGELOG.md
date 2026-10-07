@@ -71,6 +71,20 @@ variables. Those are called out first in every release.
 
 ### Changed
 
+- **The package is named `@payam-resan/mcp`.** Nothing was ever published under
+  the earlier working name `payam-resan-mcp`, so this costs nothing now — but it
+  would have cost a great deal later, because npm has no rename: moving between
+  a scoped and an unscoped name means publishing a new package and deprecating
+  the old one, with no redirect. `sendgrid`, `nexmo` and `messagebird` all did
+  exactly that and their old names still sit dead on the registry.
+  The scope carries the product brand rather than the holding company's, which
+  is what Twilio did with `@sendgrid`, Salesforce with `@slack` and LY
+  Corporation with `@line`. It also leaves room for the client library to sit
+  beside this one as `@payam-resan/client`.
+  `publishConfig.access` is set to `public`, because scoped packages are private
+  by default and a forgotten command-line flag should not be able to publish
+  this one privately. The command stays `payam-resan-mcp`, since a binary called
+  `mcp` would collide with everything.
 - `@modelcontextprotocol/sdk` to `^1.30.1`.
 - Server construction moved out of `src/index.ts` into `src/server.ts`, so it
   no longer requires a transport. Tests build a server without claiming stdio,

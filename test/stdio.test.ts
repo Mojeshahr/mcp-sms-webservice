@@ -47,6 +47,46 @@ function run(messages: unknown[], env: NodeJS.ProcessEnv = {}): Promise<Run> {
   });
 }
 
+/**
+ * پاسخ یک شناسه مشخص را از خروجی یک اجرا بیرون می‌کشد.
+ *
+ * یک بار در اجرای کامل مجموعه، یکی از همین آزمون‌ها شکست خورد و دیگر
+ * بازتولید نشد — چهارده اجرای بعدی سبز بودند و تنها فرضیه (گم شدن پاسخ بر اثر
+ * بسته شدن زودهنگام stdin) با چهل اجرای موازی سنجیده و رد شد. علتش معلوم
+ * نماند.
+ *
+ * پس اینجا علت درست نمی‌شود؛ فقط کاری می‌شود که اگر دوباره رخ داد، شکست
+ * بگوید چه دیده است. پیش از این، پاسخ نیامده به TypeError خام تبدیل می‌شد و
+ * هیچ سرنخی نمی‌داد.
+ */
+function responseTo(run: Run, id: number): Record<string, unknown> {
+  const lines = run.stdout.trim().split("\n").filter(Boolean);
+  const broken: string[] = [];
+  const parsed: Array<{ id?: number; result?: unknown }> = [];
+
+  for (const line of lines) {
+    try {
+      parsed.push(JSON.parse(line));
+    } catch {
+      broken.push(line.slice(0, 120));
+    }
+  }
+
+  const found = parsed.find((message) => message.id === id);
+  if (found?.result !== undefined) return found.result as Record<string, unknown>;
+
+  throw new Error(
+    [
+      `پاسخی با شناسه ${id} در خروجی نبود.`,
+      `خط‌های stdout: ${lines.length}، قابل تجزیه: ${parsed.length}` +
+        (broken.length ? `، خراب: ${JSON.stringify(broken)}` : ""),
+      `شناسه‌های دیده‌شده: ${JSON.stringify(parsed.map((m) => m.id))}`,
+      `کد خروج: ${run.code}`,
+      `stderr: ${run.stderr.trim().slice(0, 300) || "(خالی)"}`,
+    ].join("\n"),
+  );
+}
+
 const handshake = [
   {
     jsonrpc: "2.0",
@@ -97,24 +137,12 @@ describe("پاکی خروجی استاندارد", () => {
 
 describe("دست دادن", () => {
   it("هر یازده ابزار را اعلام می‌کند", () => {
-    const listed = session.stdout
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
-      .find((message) => message.id === 2);
-
-    const result = listed?.result as { tools: Array<{ name: string }> };
+    const result = responseTo(session, 2) as { tools: Array<{ name: string }> };
     expect(result.tools).toHaveLength(11);
   });
 
   it("نسخه سرور را با نام اعلام می‌کند", () => {
-    const initialized = session.stdout
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
-      .find((message) => message.id === 1);
-
-    const result = initialized?.result as {
+    const result = responseTo(session, 1) as {
       serverInfo: { name: string; version: string };
     };
     expect(result.serverInfo.name).toBe("payam-resan");
@@ -125,14 +153,9 @@ describe("دست دادن", () => {
   // نمی‌کند. نسخه هم باید با package.json یکی باشد، چون در دو جا نوشتنش
   // یعنی روزی از هم دور می‌افتند.
   it("عنوان و نشانی و توضیح را هم اعلام می‌کند", () => {
-    const initialized = session.stdout
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
-      .find((message) => message.id === 1);
-
-    const info = (initialized?.result as { serverInfo: Record<string, unknown> })
-      .serverInfo;
+    const info = (responseTo(session, 1) as {
+      serverInfo: Record<string, unknown>;
+    }).serverInfo;
 
     expect(info.title).toBeTruthy();
     expect(info.websiteUrl).toMatch(/^https:\/\//);
@@ -146,12 +169,7 @@ describe("دست دادن", () => {
       with: { type: "json" },
     })) as unknown as { version: string };
 
-    const initialized = session.stdout
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
-      .find((message) => message.id === 1);
-    const info = (initialized?.result as {
+    const info = (responseTo(session, 1) as {
       serverInfo: { version: string };
     }).serverInfo;
 
@@ -206,13 +224,7 @@ describe("سقف کوچک", () => {
     );
 
     expect(small.code).toBe(0);
-    const listed = small.stdout
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
-      .find((message) => message.id === 2);
-    const result = listed?.result as { tools: unknown[] };
-
+    const result = responseTo(small, 2) as { tools: unknown[] };
     expect(result.tools).toHaveLength(11);
   }, 30_000);
 
@@ -238,13 +250,7 @@ describe("حالت فقط‌خواندنی روی فرایند واقعی", () =
       { PAYAM_RESAN_READONLY: "1" },
     );
 
-    const listed = locked.stdout
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line) as { id?: number; result?: unknown })
-      .find((message) => message.id === 2);
-
-    const result = listed?.result as { tools: Array<{ name: string }> };
+    const result = responseTo(locked, 2) as { tools: Array<{ name: string }> };
     expect(result.tools).toHaveLength(5);
     expect(result.tools.every((tool) => !tool.name.startsWith("Send"))).toBe(
       true,
