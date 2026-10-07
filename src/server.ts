@@ -6,6 +6,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { readOnly } from "./config.js";
+import { icon } from "./icon.js";
 
 import { registerAccountInfo } from "./tools/account-info.js";
 import { registerGetInbox } from "./tools/get-inbox.js";
@@ -25,11 +26,13 @@ export function createServer(): McpServer {
   // فیلدها از ۲۰۲۵-۱۱-۲۵ به پروتکل اضافه شده‌اند و تقریباً هیچ سروری پرشان
   // نمی‌کند، در حالی که کلاینت همین‌ها را به آدم نشان می‌دهد.
   //
-  // icons عمداً نیست: می‌خواهد یک نشانی زنده، و نشانی مرده از نبودن آیکون
-  // بدتر است. جایش وقتی است که مخزن عمومی شود.
+  // آیکون به‌صورت data URI می‌رود، نه نشانی. نشانی یعنی مخزن باید عمومی بماند
+  // و شبکه برسد و مسیر عوض نشود؛ نشانی مرده هم از نبودن آیکون بدتر است. این
+  // شکل به هیچ‌کدام وابسته نیست. src/icon.ts از logo.svg ساخته می‌شود.
   const server = new McpServer({
     name: "payam-resan",
     title: "وب‌سرویس پیامکی پیام رسان",
+    icons: [icon],
     version,
     websiteUrl: "https://docs.payam-resan.com",
     description:

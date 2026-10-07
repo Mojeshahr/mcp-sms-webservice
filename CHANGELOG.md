@@ -48,8 +48,12 @@ variables. Those are called out first in every release.
   of them will fill the conversation's context. The response is never
   truncated: the service has no pagination and no reliable ordering, so cutting
   it would hide messages permanently.
-- `serverInfo` now carries `title`, `websiteUrl` and `description`, which
-  clients display to people.
+- `serverInfo` now carries `title`, `websiteUrl`, `description` and an icon,
+  which clients display to people. The icon travels as a `data:` URI generated
+  from `.github/assets/logo.svg`, not as a link: a link would mean the repo has
+  to stay public and reachable forever, and a dead one renders worse than no
+  icon at all. `npm run build` fails if the generated file and the SVG have
+  drifted apart.
 - A test suite: 220 tests over seven files, including a schema snapshot per
   tool and one test that spawns the built server as a real process to prove its
   standard output carries nothing but JSON-RPC.

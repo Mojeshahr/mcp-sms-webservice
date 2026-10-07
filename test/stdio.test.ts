@@ -160,8 +160,20 @@ describe("دست دادن", () => {
     expect(info.title).toBeTruthy();
     expect(info.websiteUrl).toMatch(/^https:\/\//);
     expect(info.description).toBeTruthy();
-    // آیکون عمداً نیست: نشانی مرده از نبودن آیکون بدتر است.
-    expect(info.icons).toBeUndefined();
+  });
+
+  // آیکون باید data URI باشد، نه نشانی. نشانی یعنی وابستگی به عمومی ماندن
+  // مخزن و رسیدن شبکه، و اگر بشکند کلاینت جای خالی نشان می‌دهد.
+  it("آیکون را بدون وابستگی به شبکه اعلام می‌کند", () => {
+    const info = (responseTo(session, 1) as {
+      serverInfo: { icons?: Array<{ src: string; mimeType?: string }> };
+    }).serverInfo;
+
+    expect(info.icons).toHaveLength(1);
+    const first = info.icons?.[0];
+    expect(first?.src).toMatch(/^data:image\/svg\+xml;base64,/);
+    expect(first?.mimeType).toBe("image/svg+xml");
+    expect(first?.src).not.toMatch(/^https?:/);
   });
 
   it("نسخه اعلام‌شده همان نسخه package.json است", async () => {

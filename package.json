@@ -25,14 +25,16 @@
   "scripts": {
     "codes": "node tools/generate-codes.mjs",
     "codes:check": "node tools/generate-codes.mjs --check",
-    "prebuild": "npm run codes:check",
+    "prebuild": "npm run codes:check && npm run icon:check",
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:update": "vitest run -u",
-    "pretest": "npm run build"
+    "pretest": "npm run build",
+    "icon": "node tools/generate-icon.mjs",
+    "icon:check": "node tools/generate-icon.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.1",

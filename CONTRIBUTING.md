@@ -22,7 +22,7 @@ node tools/generate-codes.mjs   # rebuilds src/codes.ts
 Read the diff before committing. A change in the spec is a change in what the
 server tells the model.
 
-## Rule two: src/codes.ts is generated
+## Rule two: src/codes.ts and src/icon.ts are generated
 
 The error, status and template tables come from `spec/v3/codes/*.yaml`. Editing
 `src/codes.ts` by hand is pointless: the next generator run reverts it, and

@@ -275,6 +275,7 @@ failure that otherwise reaches you as a bare "connection failed".
 | `src/server.ts` | building the server and registering tools, transport-free |
 | `src/client.ts` | the call, the server choice, the response envelope |
 | `src/codes.ts` | error and status texts. Generated, never hand-written |
+| `src/icon.ts` | the server icon, from `logo.svg`. Generated |
 | `test/` | the tests, including a schema snapshot per tool |
 | `spec/v3/` | the copy of the OpenAPI description this build derives from |
 | `tools/` | scripts that vendor the spec and generate `codes.ts` |
