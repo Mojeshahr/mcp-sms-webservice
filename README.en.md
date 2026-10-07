@@ -18,19 +18,46 @@ Eleven tools, one per API method, pointed at the sandbox until you say otherwise
 
 </div>
 
-<sub>Ready-made examples for your language are here too:
+<sub>Ready-made samples for other languages and stacks:
 [github.com/Mojeshahr](https://github.com/Mojeshahr).</sub>
 
 ---
 
-## What it does
+## What this is
 
-Assistants such as Claude Desktop, Cursor and the editor extensions can call
-external tools. This server gives them eleven tools wired to the SMS web
-service, so someone can say "check what happened to this message" or "send a
-verification code to this number" without building an HTTP request.
+A small program that runs on your own computer and lets your AI assistant work
+with your SMS panel.
 
-The server runs on your own machine, and the account key never leaves it.
+Once it is installed you stop opening the panel or writing code, and just say
+what you want:
+
+> **You:** send the code 457123 to 09121112222
+>
+> **Assistant:** Sent. The trace id is 687330950172013.
+>
+> **You:** did it arrive?
+>
+> **Assistant:** Yes, delivered to the handset at 14:32.
+
+Behind that, the assistant is calling the same SMS web service you have always
+used. What changes is that nobody has to build an HTTP request, look up an
+error code, or remember which shape the phone number has to be in.
+
+### Why a separate program rather than a plugin
+
+Assistants follow a convention called MCP: any service can ship a small program
+that advertises its "tools", and the assistant calls them when it needs to. This
+repository is that program for Payam Resan, with eleven tools — one per method
+of the web service.
+
+It runs on your machine, not on ours, and your API key never leaves it.
+
+### Who it is for
+
+Anyone for whom sending messages is part of the daily job: verification codes,
+customer notices, appointment reminders, delivery follow-ups. And anyone
+building something who wants to try the web service out without writing code
+first.
 
 ## Quick start
 
@@ -113,109 +140,66 @@ this machine, and the configuration file is the only way to introduce it.
 in the assistant's tool list and plain language reaches them. "Send a
 verification code to 09121112222" is enough; you never need the tool's name.
 
-## Sandbox or real
+## Settings
 
-The sandbox is the default. You get a full response and a message id, but
-nothing reaches anyone and no credit is spent.
+Everything is configured with environment variables in the same `env` block.
+Only the first is required.
 
-**Turning real sending on.** Add one line to `env`:
+| Variable | What it does | Default |
+|---|---|---|
+| `PAYAM_RESAN_API_KEY` | Your account key from the panel | — |
+| `PAYAM_RESAN_ENV` | `production` sends for real | sandbox |
+| `PAYAM_RESAN_SENDER` | Default sender line, so you need not name it each time | none |
+| `PAYAM_RESAN_MAX_MESSAGES` | Cap on total messages this session | 1000 |
+| `PAYAM_RESAN_READONLY` | `1` leaves the sending tools unregistered | off |
 
-```json
-"env": {
-  "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX",
-  "PAYAM_RESAN_ENV": "production"
-}
-```
+### Sandbox or real
 
-**Turning it off.** Remove that line. Any other value also keeps the server on
-the sandbox, because only the exact string `production` is accepted and both
-`prod` and `Productoin` mean sandbox. Removing the line is plainer, and it
-stops anyone wondering whether some other value might work.
+The sandbox is the default: you get full responses and real-looking ids, but
+nothing reaches a handset and no credit is spent. Set `PAYAM_RESAN_ENV` to
+`production` to send for real, and remove the line to go back. Only that exact
+string counts — `prod` or any typo means sandbox, because a typo should not send
+a real message.
 
-**Restart the client after any change.** The MCP server is a process the client
-starts, and its environment is fixed at that moment. Editing the configuration
-file does nothing to a process that is already running, which is the usual
-reason behind "I fixed the key and it still fails" and "I set `production` and
-it still sends nothing". In VS Code, `Developer: Reload Window`; in Claude
-Code, the `/mcp` command.
+**Restart the client after any change.** Environment variables are fixed when
+the server starts, so editing the config file while it is running changes
+nothing. This is the most common cause of "I set the key and it still fails".
+In VS Code use `Developer: Reload Window`, in Claude Code `/mcp`.
 
-**How to tell where you are.** Call `AccountInfo` and look for a `warning`
-field. If it is there, you are on the sandbox and every number in that answer
-is invented. If it is not, you are on production and every send from now on is
-real.
+To tell where you are, ask the assistant for your balance: if the answer carries
+a `warning` field, you are on the sandbox and every number in it is invented.
 
-**Do not test the key with `AccountInfo`.** The sandbox accepts any key at all,
-invalid ones included, and still returns its invented credit. The only tool
-that really checks the key is `TokenList`, because it always reads from
-production. If your templates come back, the key is good.
+### Preview before sending
 
-## Four brakes on sending
+Sending is irreversible and costs money. Tell the assistant to show you a dry
+run first and you will see which numbers, from which line, and how many
+messages — with nothing sent.
 
-Sending is irreversible and costs money. Four things stand in the way of a
-mistake, and none of them changes the default behaviour for someone who
-configures nothing.
+That is what the `dryRun` flag does, and its validation is identical to a real
+send. A green preview means the real one takes the same path.
 
-**One: preview with `dryRun`.** Every one of the six sending tools takes a
-`dryRun` flag. With it, no request reaches the service and no credit is spent;
-you see what the recipient numbers normalise to, how many messages that is, and
-which line they would go from. Validation is identical, so a green preview
-means the real send takes the same path.
+### Spend cap
 
-**Two: automatic trace ids.** Leave `userTraceId` out and the server mints one,
-returning it in the response. This is the only safe recovery from a request
-that never answered: instead of resending — which risks a duplicate message to
-the recipient — hand the same id to `StatusByUserTraceId` and find out whether
-it registered. `Send`, `SendTokenSingle` and `SendTokenSingleByQuery` accept no
-trace id at all; that is the service's own limitation, and it is why `SendBulk`
-is the recommended method.
+Every time the client starts the server the counter resets, and after 1000
+messages sending is refused. Each response says how much is left. Change the
+number with `PAYAM_RESAN_MAX_MESSAGES`.
 
-**Three: a spend cap.** Each server process sends at most 1000 messages and
-then refuses. Every send response reports what has been spent and what is left.
+The unit is messages, not calls, because one bulk send carries up to 99
+recipients. A cap below 99 is allowed and simply means large batches are
+refused — which is what setting such a cap asked for.
 
-```json
-"env": {
-  "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX",
-  "PAYAM_RESAN_MAX_MESSAGES": "300"
-}
-```
+### If you only want to read status
 
-The unit is messages, not calls. The counter resets when the client restarts
-the server, and restarting is something a person does.
+With `PAYAM_RESAN_READONLY=1` the six sending tools are never registered and the
+assistant sees five. A tool that is not in the list is neither called by mistake
+nor paying rent in the conversation's context.
 
-Any non-negative integer is allowed, small ones included. One `SendBulk`
-carries up to 99 recipients, so with a cap of 30 a large batch is refused — but
-that is precisely what setting a cap of 30 asked for. The server says so in its
-startup line, and the refusal tells the model how many recipients still fit.
-Zero means no sending at all; if that is the intent, `PAYAM_RESAN_READONLY`
-says it more plainly.
+### Trace ids
 
-**Four: read-only mode.** If this installation only ever reads status and
-credit, do not register the sending tools at all:
-
-```json
-"env": {
-  "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX",
-  "PAYAM_RESAN_READONLY": "1"
-}
-```
-
-The assistant then sees five tools instead of eleven. A tool that is not in the
-list is neither called nor paying rent in the conversation's context.
-
-## A default sender line
-
-If you always send from one line, set it once:
-
-```json
-"env": {
-  "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX",
-  "PAYAM_RESAN_SENDER": "30004040"
-}
-```
-
-The `sender` argument then becomes optional and falls back to this line. Pass a
-different line any time and it wins. Without the variable, every send must name
-its own line and the assistant is never free to guess one.
+Leave the trace id out and the server mints one, returning it in the response.
+Keep it: if a request goes unanswered, handing that id back and asking whether
+it registered is the only safe recovery. Sending again risks a duplicate
+message to the recipient.
 
 ## The tools
 
@@ -237,40 +221,22 @@ The first five carry `readOnlyHint` and the six sending tools carry
 `destructiveHint`. Clients that ask for confirmation before running a tool read
 those hints to know which call spends money.
 
-## Things worth knowing before they cost you an afternoon
+## Worth knowing early
 
-**The sandbox is a simulator, not a mirror of your account.** Its credit is a
-fixed number, its sender lines are invented, any id you ask about comes back as
-delivered, and it accepts an invalid key. It is right for checking the shape of
-a request and its answer; account logic has to be checked against production.
-Every answer from it carries a `warning` field saying its values are made up.
+**The sandbox accepts any key**, including an invalid one, and still returns
+invented credit — so you cannot use it to check a key. The only tool that really
+checks one is `TokenList`; if it returns your templates, the key is good.
 
-**Credit is counted in `واحد`, units.** The service names no currency, so the
-`AccountInfo` answer carries `creditUnit` and an assistant has no reason to
-invent one.
+**Credit is reported in «واحد» (units).** The service does not name a currency,
+so the balance response carries `creditUnit` and the assistant will not invent
+rials or tomans.
 
-**`TokenList` always reads from production.** The method is not implemented on
-the sandbox and answers `404`, so even in sandbox mode the request goes to
-production and the answer says so. It sends nothing and spends no credit, but
-it is the one tool that needs a key valid on the production server.
+**Phone numbers can be any shape.** `09121112222`, `+989121112222` and Persian
+digits are all accepted and converted. The response says what became what.
 
-**Ids are strings, not numbers.** The service's ids are fifteen digits, and a
-trip through a floating point number changes the last one. Tool inputs and
-outputs are both strings, and an id outside the safe range is refused rather
-than sent with a digit altered.
-
-**Template values are ordered by placeholder number.** The first array item
-lands in `{1}` and the second in `{2}`, even when the template text starts with
-`{2}`.
-
-**Send a trace id with every recipient.** After a timeout or error `100`, do
-not blindly send again: the message may well have been registered. With a trace
-id, `StatusByUserTraceId` says whether it was. That is the only safe route, and
-`Send` has no such field while `SendBulk` does.
-
-**Give the number in whatever shape you have.** `09121112222`,
-`+989121112222` and Persian digits are all accepted and converted to what the
-service expects. The answer tells you what was converted into what.
+**`TokenList` is the one tool that needs a production key.** The method is not
+implemented on the sandbox, so it always reads from production. It sends nothing
+and spends no credit.
 
 ## Key safety
 
