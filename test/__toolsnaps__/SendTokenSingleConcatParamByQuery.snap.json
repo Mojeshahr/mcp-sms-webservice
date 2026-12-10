@@ -1,0 +1,167 @@
+{
+  "name": "SendTokenSingleConcatParamByQuery",
+  "title": "ارسال قالب با پارامترهای جداشده با ; در نشانی؛ POST پیشنهاد می‌شود.",
+  "description": "برای ارسال قالب به یک گیرنده با پارامترهای مرتب‌شده در یک رشته و جداکننده `;`. نام این رشته در JSON، `p` و در query، `P` است.\n\nمجوز لازم برای کلید: `Send`. دسترسی OTP حساب نیز باید فعال باشد.\n\nدر این متد، `ApiKey` در پارامترهای نشانی است. در صورت امکان از نسخهٔ POST استفاده کنید.\n\nفقط با درخواست صریح کاربر برای GET. رشته p در query با نام P می‌رود؛ کلید و مقادیر در URL ثبت می‌شوند.\n\nparts و credit پاسخ را حفظ کنید: هزینه به ریال، parts بخش پیامک یا پالس صوتی. پذیرش به معنی تحویل نیست. dryRun تأیید کاربر محسوب نمی‌شود.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "templateKey": {
+        "type": "string",
+        "minLength": 1
+      },
+      "destination": {
+        "type": "string",
+        "minLength": 1
+      },
+      "p": {
+        "type": "string",
+        "minLength": 1
+      },
+      "dryRun": {
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "templateKey",
+      "destination",
+      "p"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "شناسه پیام در سامانه."
+                },
+                "userTraceId": {
+                  "description": "شناسه پیگیری شما؛ اگر وارد نشده باشد null است.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "parts": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "تعداد پارت‌های پیام هنگام ثبت ارسال."
+                },
+                "credit": {
+                  "type": "number",
+                  "description": "هزینه پیام هنگام ثبت ارسال، به ریال."
+                },
+                "sender": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "شماره خطی که رمز یک‌بارمصرف را ارسال کرده است."
+                },
+                "finalText": {
+                  "type": "string",
+                  "description": "متن نهایی پیامک یا متن خوانده‌شده در تماس؛ در ارسال صوتی `parts` تعداد پالس‌های قابل پرداخت است."
+                }
+              },
+              "additionalProperties": {},
+              "description": "اطلاعات پیام رمز یک‌بارمصرف پذیرفته‌شده برای ارسال."
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "نتیجه درخواست؛ در صورت خطا null است."
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

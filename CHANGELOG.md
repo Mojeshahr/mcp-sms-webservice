@@ -8,6 +8,57 @@ The entries that matter most to you are the ones that break an existing setup:
 renamed tools, changed tool arguments, and new or renamed environment
 variables. Those are called out first in every release.
 
+## [0.3.0] — 2026-12-10
+
+### Breaking changes
+
+- V4 only. V3 endpoints, schemas, code tables and compatibility tools are removed.
+  AccountInfo becomes GetAccountInfo; TokenList becomes GetToken. Send is now POST.
+- All 26 V4 operations are available, including both GET template variants,
+  concatenated template parameters, SMS/voice OTP, five phonebook methods and six
+  campaign methods. Tool names/endpoints are listed in both READMEs.
+- MCP inputs use V4 camelCase fields (p1–p10 or p for single templates). Phone
+  numbers and all IDs are strings in tool inputs; wire IDs remain strings.
+  The result field retains the complete V4 payload, including parts, credit,
+  rejectionReason, contact row errors, paging and campaign cost/progress fields.
+- Amounts and creditUnit are rials. Voice parts are billing pulses. The local
+  recipient-message budget is explicitly separate from parts, pulses and money.
+- PAYAM_RESAN_ENV must be exactly production for live calls. Every method respects
+  the selected environment; there is no template-list production exception.
+  SendMultiple is unavailable in V4 sandbox and never falls back to production.
+- PAYAM_RESAN_READONLY now exposes nine query/preparation tools. Campaign draft
+  creation is permitted; inbox consumption, phonebook writes, sends, finalization
+  and submission are not registered.
+
+### Added
+
+- Explicit MCP form approval for both campaign spending operations. Clients
+  without form elicitation fail closed; an agent cannot supply approval as an
+  argument. Cached drafts bind content, targets, schedule and estimates to approval.
+- Existing drafts can be reviewed and finalized after restarting, including drafts
+  made in read-only mode. Missing quotes/full targeting details are disclosed in
+  the approval form, never inferred from net spend. CampaignSubmit requires a
+  matching process-local estimation draft via previewId; that separate draft remains.
+- Local dryRun for every sending, phonebook-write and campaign preparation/finalization
+  operation; real drafts obtain service-side estimates without sending.
+- Campaign recipient-budget reservation, current-draft checks and process-local
+  duplicate/uncertain-execution locks. Tehran-local timestamp validation, group
+  targeting and paginated campaign reports.
+- Offline-generated V4 request/result schemas and all six code tables. Unknown
+  policy values remain null. Runtime output validation and snapshots cover every tool.
+
+### Fixed
+
+- Original/minted traceIds are returned on failures as well as successes.
+- API 100, unknown errors, invalid responses and network/body-read failures retain
+  budget reservations; only definite rejection refunds them. Missing credentials
+  and unsupported sandbox sends do not spend budget.
+- Body reading shares the HTTP timeout/error boundary. HTTP status, Retry-After
+  and moreInfo survive error reporting; API 20 is correctly treated as OTP quota.
+- Build cleans dist so deleted V3 modules cannot remain in the shipped package.
+- Updated compatible dependency lines (MCP SDK 1.32.2, Zod 4.6.7 and Vitest 5.1.2)
+  and refreshed transitive fixes; dependency audit reports no known vulnerabilities.
+
 ## [0.2.0] — 2026-09-26
 
 ### Environment variables

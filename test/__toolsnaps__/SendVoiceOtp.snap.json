@@ -1,0 +1,181 @@
+{
+  "name": "SendVoiceOtp",
+  "title": "خواندن کد ۴ تا ۸ رقمی با تماس صوتی؛ Repeat باعث تکرار کد می‌شود.",
+  "description": "برای خواندن کد ۴ تا ۸ رقمی با تماس صوتی. شماره ثابت نیز پذیرفته می‌شود. با `repeat: true` کد دوباره خوانده می‌شود و هزینه تماس بیشتر است.\n\nمجوز لازم برای کلید: `Send`. دسترسی OTP حساب نیز باید فعال باشد.\n\nتماس صوتی؛ موبایل و ثابت را می‌پذیرد. repeat هزینه را افزایش می‌دهد. parts تعداد پالس قابل پرداخت است، نه بخش پیامک.\n\nparts و credit پاسخ را حفظ کنید: هزینه به ریال، parts بخش پیامک یا پالس صوتی. پذیرش به معنی تحویل نیست. dryRun تأیید کاربر محسوب نمی‌شود.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "destination": {
+        "type": "string",
+        "minLength": 1,
+        "description": "شماره موبایل گیرنده؛ ارسال صوتی شماره ثابت را هم می‌پذیرد."
+      },
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[0-9۰-۹٠-٩]{4,8}$",
+        "description": "کد ۴ تا ۸ رقمی؛ ارقام فارسی هم پذیرفته می‌شوند."
+      },
+      "userTraceId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "شناسه پیگیری عددی دلخواه شما؛ اختیاری و در پاسخ ارسال بازگردانده می‌شود."
+      },
+      "repeat": {
+        "type": "boolean",
+        "description": "اگر true باشد، کد دوباره خوانده می‌شود و هزینه تماس بیشتر است."
+      },
+      "dryRun": {
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "destination",
+      "code"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "شناسه پیام در سامانه."
+                },
+                "userTraceId": {
+                  "description": "شناسه پیگیری شما؛ اگر وارد نشده باشد null است.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "parts": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "تعداد پارت‌های پیام هنگام ثبت ارسال."
+                },
+                "credit": {
+                  "type": "number",
+                  "description": "هزینه پیام هنگام ثبت ارسال، به ریال."
+                },
+                "sender": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "شماره خطی که رمز یک‌بارمصرف را ارسال کرده است."
+                },
+                "finalText": {
+                  "type": "string",
+                  "description": "متن نهایی پیامک یا متن خوانده‌شده در تماس؛ در ارسال صوتی `parts` تعداد پالس‌های قابل پرداخت است."
+                }
+              },
+              "additionalProperties": {},
+              "description": "اطلاعات پیام رمز یک‌بارمصرف پذیرفته‌شده برای ارسال."
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "نتیجه درخواست؛ در صورت خطا null است."
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

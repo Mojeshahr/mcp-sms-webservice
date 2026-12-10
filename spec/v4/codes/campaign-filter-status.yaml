@@ -1,0 +1,28 @@
+# فیلتر وضعیت کمپین نسخه ۴.
+
+version: 4
+sources:
+  api: https://www.payam-resan.com/uapi/v4/swagger.json
+  captured: '2026-11-29'
+  sha256: 14d83cae21d629e28acfb646ee0cea5190fa59109545e8b71df2a1f0c497e134
+  verification: published-swagger-only
+schema: CampaignState
+codes:
+  - code: 1
+    name: InProgress
+    fa: در جریان
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 2
+    name: NeedsAction
+    fa: نیازمند بررسی
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 3
+    name: Completed
+    fa: پایان‌یافته
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.

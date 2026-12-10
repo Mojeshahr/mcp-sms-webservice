@@ -39,13 +39,13 @@ export function normalizeRecipient(given: string): string {
 }
 
 // خط فرستنده. شکل ثابتی ندارد و از حسابی به حساب دیگر فرق می‌کند، پس فقط
-// رقم‌ها تمیز می‌شوند. فهرست خطوط مجاز را AccountInfo می‌دهد.
+// رقم‌ها تمیز می‌شوند. فهرست خطوط مجاز را GetAccountInfo می‌دهد.
 export function normalizeSender(given: string): string {
   const digits = toLatinDigits(given).replace(/[\s\-().]/g, "");
 
   if (!/^\d{1,15}$/.test(digits)) {
     throw new ConfigurationError(
-      `خط فرستنده ${given} فقط باید رقم باشد. خطوط حساب را با AccountInfo ببینید.`,
+      `خط فرستنده ${given} فقط باید رقم باشد. خطوط حساب را با GetAccountInfo ببینید.`,
     );
   }
 

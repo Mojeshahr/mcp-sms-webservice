@@ -1,0 +1,123 @@
+{
+  "name": "GetAccountInfo",
+  "title": "دریافت اعتبار قابل استفاده و خطوط مجاز این کلید.",
+  "description": "برای دریافت اعتبار قابل استفاده و خطوط فرستنده مجاز کلید. مبلغ `credit` به ریال و خطوط در آرایه `availableSenders` برمی‌گردند.\n\nاعتبار به ریال و خطوط مجاز این کلید. پاسخ سندباکس موجودی واقعی نیست.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "credit": {
+                "type": "number",
+                "description": "مبلغ اعتبار به ریال."
+              },
+              "availableSenders": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "description": "خطوط فرستنده مجاز این کلید؛ یکی را در فیلد `sender` بدنه JSON قرار دهید."
+              }
+            },
+            "additionalProperties": {},
+            "description": "اطلاعات اعتبار حساب و خطوط فرستنده."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

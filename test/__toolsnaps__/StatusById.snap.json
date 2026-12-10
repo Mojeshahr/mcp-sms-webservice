@@ -1,7 +1,7 @@
 {
   "name": "StatusById",
-  "title": "وضعیت پیامک با شناسه سامانه",
-  "description": "وضعیت یک یا چند پیامک را با Id سامانه می‌گیرد، همان شناسه‌ای که متدهای\nارسال برگردانده‌اند.\n\nوضعیت بلافاصله نهایی نیست. هر درایه پاسخ یک disposition دارد که می‌گوید\nکار تمام است یا نه:\n\n  pending    هنوز در راه است، بعداً دوباره استعلام کنید\n  final      دیگر عوض نمی‌شود، استعلام را متوقف کنید\n  not-sent   اصلاً ارسال نشد، مانع را رفع کنید\n  not-found  این شناسه در حساب نیست\n\nوضعیت pending را دوباره استعلام کنید، نه دوباره ارسال. فاصله استعلام‌ها\nرا کمتر از چند دقیقه نگذارید، وگرنه به خطای ۲۰ می‌خورید.\n\nاگر شناسه سامانه را ندارید ولی هنگام ارسال UserTraceId داده‌اید، از\nStatusByUserTraceId استفاده کنید.",
+  "title": "دریافت وضعیت تحویل با شناسه پیام.",
+  "description": "برای دریافت وضعیت تحویل پیام‌های همین حساب با شناسه‌هایی که متدهای ارسال برگردانده‌اند. شناسه‌ها در آرایه رشته‌ای `ids` فرستاده می‌شوند. کد و شرح وضعیت و دلیل رد، در نتیجه هر پیام قرار می‌گیرد.\n\nشناسه‌ها رشته می‌مانند. وضعیت pending را استعلام کنید، دوباره ارسال نکنید. rejectionReason را هم بخوانید.\n\n",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -9,99 +9,230 @@
         "minItems": 1,
         "type": "array",
         "items": {
-          "type": "string",
-          "pattern": "^\\d+$"
+          "type": "string"
         },
-        "description": "شناسه‌های سامانه، به‌صورت رشته تا رقمی از دست نرود. مثال: [\"687330950172013\"]"
+        "description": "شناسه پیام‌های همین حساب، دریافتی از پاسخ ارسال."
       }
     },
     "required": [
       "ids"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#"
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
   },
   "outputSchema": {
     "type": "object",
     "properties": {
       "server": {
-        "type": "string",
-        "description": "«آزمایشی» یا «عملیاتی»."
+        "type": "string"
       },
       "warning": {
-        "description": "فقط روی سرور آزمایشی: همه مقادیر این پاسخ ساختگی‌اند.",
         "type": "string"
       },
-      "note": {
-        "description": "توضیح موردی همین فراخوان.",
-        "type": "string"
+      "result": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "شناسه رکورد؛ در JSON به‌صورت رشته عددی است."
+                },
+                "userTraceId": {
+                  "description": "شناسه پیگیری عددی دلخواه شما؛ اختیاری و در پاسخ ارسال بازگردانده می‌شود.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "statusCode": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 0
+                    },
+                    {
+                      "type": "number",
+                      "const": 1
+                    },
+                    {
+                      "type": "number",
+                      "const": 2
+                    },
+                    {
+                      "type": "number",
+                      "const": 3
+                    },
+                    {
+                      "type": "number",
+                      "const": 4
+                    },
+                    {
+                      "type": "number",
+                      "const": 5
+                    },
+                    {
+                      "type": "number",
+                      "const": 6
+                    },
+                    {
+                      "type": "number",
+                      "const": 7
+                    },
+                    {
+                      "type": "number",
+                      "const": 8
+                    },
+                    {
+                      "type": "number",
+                      "const": 9
+                    },
+                    {
+                      "type": "number",
+                      "const": 10
+                    },
+                    {
+                      "type": "number",
+                      "const": 11
+                    },
+                    {
+                      "type": "number",
+                      "const": 12
+                    },
+                    {
+                      "type": "number",
+                      "const": 13
+                    },
+                    {
+                      "type": "number",
+                      "const": 14
+                    },
+                    {
+                      "type": "number",
+                      "const": 15
+                    },
+                    {
+                      "type": "number",
+                      "const": 16
+                    },
+                    {
+                      "type": "number",
+                      "const": 17
+                    },
+                    {
+                      "type": "number",
+                      "const": 18
+                    },
+                    {
+                      "type": "number",
+                      "const": 19
+                    },
+                    {
+                      "type": "number",
+                      "const": 20
+                    },
+                    {
+                      "type": "number",
+                      "const": 21
+                    }
+                  ],
+                  "description": "وضعیت تحویل پیام در StatusById و StatusByUserTraceId؛ شماره کدها در V3 و V4 یکسان است. جدول کدها در `codes/status-codes.yaml`."
+                },
+                "rejectionReason": {
+                  "description": "دلیل رد پیام، در صورت وجود.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "description": "شرح فارسی وضعیت؛ کد ناشناخته با عنوان وضعیت نامشخص نمایش داده می‌شود."
+                }
+              },
+              "additionalProperties": {},
+              "description": "وضعیت تحویل یک پیام."
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "نتیجه درخواست؛ در صورت خطا null است."
       },
-      "Result": {
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
         "type": "array",
         "items": {
           "type": "object",
-          "properties": {
-            "Id": {
-              "description": "شناسه سامانه.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "UserTraceId": {
-              "description": "شناسه پی‌گیری.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "StatusCode": {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "Status": {
-              "description": "متن خود سرویس.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "meaning": {
-              "type": "string",
-              "description": "معنای کد وضعیت."
-            },
-            "action": {
-              "type": "string",
-              "description": "کاری که باید کرد."
-            },
-            "disposition": {
-              "type": "string",
-              "description": "pending یعنی بعداً دوباره استعلام کنید، final یعنی متوقف شوید، not-sent یعنی اصلاً نرفت، not-found یعنی این شناسه در حساب نیست."
-            }
+          "propertyNames": {
+            "type": "string"
           },
-          "required": [
-            "Id",
-            "UserTraceId",
-            "StatusCode",
-            "Status",
-            "meaning",
-            "action",
-            "disposition"
-          ],
-          "additionalProperties": false
+          "additionalProperties": {}
         }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
       }
     },
     "required": [
-      "server",
-      "Result"
+      "server"
     ],
     "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
   },
   "annotations": {
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": true
   },
   "execution": {

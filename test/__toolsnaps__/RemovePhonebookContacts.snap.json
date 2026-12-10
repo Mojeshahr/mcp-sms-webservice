@@ -1,0 +1,143 @@
+{
+  "name": "RemovePhonebookContacts",
+  "title": "حذف مخاطبان گروه.",
+  "description": "برای حذف مخاطبان یک گروه بر اساس شماره موبایل. شناسه گروه در `groupId` و شماره‌ها در آرایه `mobiles` قرار می‌گیرند. نتیجه تعداد حذف‌شده را در `removed` برمی‌گرداند.\n\nمجوز لازم برای کلید: `Phonebook`.\n\nحذف مخاطبان بر اساس mobile. پیش از تغییر شماره، افزودن شماره تازه را تأیید کنید و سپس قدیمی را حذف کنید.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "groupId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "شناسه گروه دفترچه تلفن همین حساب."
+      },
+      "mobiles": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "شماره موبایل مخاطبانی که باید از گروه حذف شوند."
+      },
+      "dryRun": {
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "groupId",
+      "mobiles"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "groupId": {
+                "type": "string",
+                "description": "شناسه گروه دفترچه تلفن همین حساب."
+              },
+              "removed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "تعداد مخاطبان حذف‌شده."
+              }
+            },
+            "additionalProperties": {},
+            "description": "نتیجه حذف مخاطبان با شماره موبایل."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

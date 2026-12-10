@@ -1,0 +1,212 @@
+# وضعیت تحویل نسخه ۴؛ مقدار statusCode در پاسخ متدهای استعلام.
+
+version: 4
+sources:
+  api: https://www.payam-resan.com/uapi/v4/swagger.json
+  captured: '2026-11-29'
+  sha256: 14d83cae21d629e28acfb646ee0cea5190fa59109545e8b71df2a1f0c497e134
+  verification: published-swagger-only
+schema: ApiMessageStatus
+codes:
+  - code: 0
+    name: InQueue
+    fa: در صف سامانه
+    description: در صف سامانه
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 1
+    name: SentNoStatus
+    fa: ارسال شده، بدون وضعیت
+    description: ارسال شده، بدون وضعیت
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 2
+    name: SentInQueue
+    fa: ارسال شده، در صف
+    description: ارسال شده، در صف
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 3
+    name: SentPendingToDeliver
+    fa: در انتظار تحویل گوشی
+    description: در انتظار تحویل گوشی
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 4
+    name: Delivered
+    fa: تحویل به گوشی
+    description: تحویل به گوشی
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 5
+    name: SentFailed
+    fa: نرسیده به گوشی
+    description: نرسیده به گوشی
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 6
+    name: Failed
+    fa: خطا در ارسال
+    description: خطا در ارسال
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 7
+    name: BlackList
+    fa: گیرنده مسدود
+    description: گیرنده مسدود
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 8
+    name: NotFound
+    fa: شناسه پیدا نشد
+    description: شناسه پیدا نشد
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 9
+    name: Expired
+    fa: منقضی
+    description: منقضی
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 10
+    name: Unknown
+    fa: نامشخص
+    description: نامشخص
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 11
+    name: DeactiveDestination
+    fa: دریافت کننده نامعتبر
+    description: دریافت کننده نامعتبر
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 12
+    name: UserBlackList
+    fa: گیرنده در لیست سیاه کاربر است
+    description: گیرنده در لیست سیاه کاربر است
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 13
+    name: InvalidDestinationForOperator
+    fa: گیرنده نامعتبر
+    description: گیرنده نامعتبر
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 14
+    name: HasBlockWord
+    fa: متن حاوی کلمه ممنوع
+    description: متن حاوی کلمه ممنوع
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 15
+    name: UnsubscribedByRecepient
+    fa: لغو دریافت توسط گیرنده
+    description: لغو دریافت توسط گیرنده
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 16
+    name: BlockedByRequester
+    fa: بلاک شده
+    description: بلاک شده
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 17
+    name: DailyLimitReached
+    fa: اتمام سقف ارسال روزانه
+    description: اتمام سقف ارسال روزانه
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 18
+    name: ApiLimitReached
+    fa: اتمام سقف ارسال Api
+    description: اتمام سقف ارسال Api
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 19
+    name: NightlyLimitReached
+    fa: اتمام سقف ارسال شبانه
+    description: اتمام سقف ارسال شبانه
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 20
+    name: ShareLineLimitReached
+    fa: اتمام سقف خط اشتراکی
+    description: اتمام سقف خط اشتراکی
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+  - code: 21
+    name: AccountNotAuthenticated
+    fa: حساب احراز نشده
+    description: حساب احراز نشده
+    action: null
+    disposition: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+guidance:
+  - مقدار statusCode کد وضعیت است و متن status شرح فارسی آن را نگه می‌دارد.
+  - هر دو متد StatusById و StatusByUserTraceId آرایه‌ای از شناسه‌های رشته‌ای می‌گیرند.
+  - این جدول مربوط به ApiMessageStatus است؛ وضعیت گیرنده کمپین از enum مستقل SentMessageStatus می‌آید.

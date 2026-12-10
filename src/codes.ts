@@ -1,392 +1,904 @@
-// این فایل ساخته می‌شود. دستی عوضش نکنید.
-//
-//   منبع: spec/v3/codes/*.yaml در نسخه 71009d6
-//   ساخت: node tools/generate-codes.mjs
-//
-// عددهای ErrorCode و StatusCode در پاسخ سرویس تنها یک شماره‌اند. سرور MCP
-// متنشان را کنارشان می‌گذارد، وگرنه مدل باید معنای عدد را حدس بزند.
-
-export type Retry = "never" | "backoff" | "limit-reset";
-
-export type Disposition = "pending" | "final" | "not-sent" | "not-found";
-
-export interface ErrorCode {
-  readonly code: number;
-  readonly name: string;
-  readonly fa: string;
-  readonly cause: string;
-  readonly action: string;
-  readonly retry: Retry;
+// Generated from spec/v4; do not edit. Run npm run codes.
+export interface CodeInfo {
+  code: number;
+  name?: string | null;
+  fa: string;
+  cause?: string | null;
+  action?: string | null;
+  retry?: string | null;
+  description?: string;
+  disposition?: string | null;
+  sendable?: boolean | null;
+  [key: string]: unknown;
 }
-
-export interface StatusCode {
-  readonly code: number;
-  readonly fa: string;
-  readonly description: string;
-  readonly action: string;
-  readonly disposition: Disposition;
-}
-
-export interface TemplateStatus {
-  readonly code: number;
-  readonly fa: string;
-  readonly description: string;
-  readonly sendable: boolean;
-}
-
-export const errorCodes: ReadonlyMap<number, ErrorCode> = new Map([
-  [1, {
-    code: 1,
-    name: "InvalidApiKey",
-    fa: "ApiKey نادرست است",
-    cause: "کلید در فهرست کلیدهای فعال پیدا نشد یا کاربرش نامعتبر است.",
-    action: "کلید را دوباره از پنل کپی کنید. کلید حذف‌شده برنمی‌گردد، کلید تازه بسازید.",
-    retry: "never",
-  }],
-  [2, {
-    code: 2,
-    name: "ApiIsNotActive",
-    fa: "ارسال از وبسرویس برای این کاربر فعال نشده است",
-    cause: "روی حساب، وب‌سرویس فعال نیست.",
-    action: "از پنل یا پشتیبانی درخواست فعال‌سازی وب‌سرویس بدهید. تکرار درخواست بی‌فایده است.",
-    retry: "never",
-  }],
-  [3, {
-    code: 3,
-    name: "UserIsNotActive",
-    fa: "کاربر فعال نیست",
-    cause: "حساب کاربری قفل یا غیرفعال است.",
-    action: "با پشتیبانی تماس بگیرید.",
-    retry: "never",
-  }],
-  [4, {
-    code: 4,
-    name: "ApiTemproryDeactive",
-    fa: "ارسال از طریق Api موقتا غیر فعال است",
-    cause: "خاموشی سراسری سرویس، حالت اضطراری یا خاموش بودن Api در تنظیمات.",
-    action: "موقتی است. با فاصله ۳۰ تا ۱۲۰ ثانیه دوباره تلاش کنید. کلید را عوض نکنید.",
-    retry: "backoff",
-  }],
-  [5, {
-    code: 5,
-    name: "MethodIsDeactive",
-    fa: "ارسال از طریق این متد موقتا غیر فعال است",
-    cause: "همان متد خاص سراسری خاموش شده است، نه کل سرویس.",
-    action: "از متد جایگزین استفاده کنید یا صبر کنید. سایر متدها احتمالاً کار می‌کنند.",
-    retry: "backoff",
-  }],
-  [6, {
-    code: 6,
-    name: "NoAuthntication",
-    fa: "احراز هویت حساب انجام نشده است",
-    cause: "سرویس محدودیت ارسال همه خطوط را بست چون احراز هویت انجام نشده است.",
-    action: "احراز هویت را در پنل کامل کنید. تا آن زمان هیچ ارسالی باز نمی‌شود.",
-    retry: "never",
-  }],
-  [8, {
-    code: 8,
-    name: "AccountInfoIsIncomplete",
-    fa: "اطلاعات هویتی کاربر به صورت کامل درج نشده است",
-    cause: "فیلدهای هویتی پروفایل ناقص است.",
-    action: "پروفایل را کامل کنید.",
-    retry: "never",
-  }],
-  [9, {
-    code: 9,
-    name: "InvalidParameters",
-    fa: "مقادیر ورودی نادرست است",
-    cause: "بدنه درخواست خراب است. ApiKey برابر null، آرایه گیرنده خالی یا دارای عضو null، متن خالی، فهرست شناسه خالی، یا پارامترهای OTP ناسازگار با قالب.",
-    action: "متن فیلد Error می‌گوید کدام فیلد. JSON را اصلاح کنید. تکرار بدون اصلاح بی‌فایده است.",
-    retry: "never",
-  }],
-  [10, {
-    code: 10,
-    name: "IpIsNotValid",
-    fa: "آی پی درخواست دهنده در لیست آی پی های معتبر نیست",
-    cause: "IP فراخوان در فهرست IPهای مجاز کاربر نیست.",
-    action: "IP سرور را در پنل اضافه کنید، یا فهرست را خالی کنید تا محدودیت برداشته شود. پشت CDN یا پروکسی، IP خروجی واقعی را اضافه کنید.",
-    retry: "never",
-  }],
-  [11, {
-    code: 11,
-    name: "MalformattedApiKey",
-    fa: "فرمت روردی ApiKey نادرست است",
-    cause: "ساختار کلید غلط است. باید شش رقم شناسه کاربری، خط تیره، و بخش کلید باشد و بخش اول عدد.",
-    action: "فرمت را اصلاح کنید. فاصله یا newline اضافه هم همین خطا را می‌دهد.",
-    retry: "never",
-  }],
-  [12, {
-    code: 12,
-    name: "InvalidSender",
-    fa: "شماره ارسال کننده نادرست است",
-    cause: "خط ارسال متعلق به کاربر نیست یا برای وب‌سرویس مجاز نیست. در OTP، خط باید از خطوط OTP باشد و برای همه گیرنده‌ها یکسان.",
-    action: "خط را از فیلد AvailableSenders در پاسخ AccountInfo بگیرید. در OTP همه رکوردها یک Sender داشته باشند.",
-    retry: "never",
-  }],
-  [13, {
-    code: 13,
-    name: "InvalidDestination",
-    fa: "شماره دریافت کننده باید با 9 یا 989 شروع شود",
-    cause: "گیرنده خالی است، شماره با 9 یا 989 شروع نمی‌شود، یا تعداد گیرنده از سقف بسته ارسال بیشتر است.",
-    action: "شماره را به شکل 9xxxxxxxxx یا 989xxxxxxxxx نرمال کنید و 0 و +98 و 0098 را حذف کنید. بسته بزرگ را تکه‌تکه بفرستید. سقف مجاز در متن Error می‌آید.",
-    retry: "never",
-  }],
-  [14, {
-    code: 14,
-    name: "UnauthorizedMethod",
-    fa: "شما به این متد دسترسی ندارید",
-    cause: "دسترسی آن متد برای این حساب باز نیست، مثلاً OTP.",
-    action: "از پشتیبانی درخواست دسترسی بدهید.",
-    retry: "never",
-  }],
-  [15, {
-    code: 15,
-    name: "DailyLimitReached",
-    fa: "سقف ارسال روزانه به پایان رسید",
-    cause: "سقف روزانه پر شد و همه خطوط بسته شدند.",
-    action: "تا ریست روز بعد صبر کنید یا افزایش سقف بگیرید.",
-    retry: "limit-reset",
-  }],
-  [16, {
-    code: 16,
-    name: "ApiLimitReached",
-    fa: "سقف ارسال Api به پایان رسید",
-    cause: "سقف مخصوص ارسال از Api پر شد.",
-    action: "تا ریست صبر کنید یا افزایش سقف بگیرید.",
-    retry: "limit-reset",
-  }],
-  [17, {
-    code: 17,
-    name: "NightlyLimitReached",
-    fa: "سقف ارسال شبانه به پایان رسید",
-    cause: "سقف بازه شبانه پر شد.",
-    action: "ارسال را به ساعات مجاز روز موکول کنید.",
-    retry: "limit-reset",
-  }],
-  [18, {
-    code: 18,
-    name: "ShareLineLimitReached",
-    fa: "سقف ارسال خط اشتراکی به پایان رسید",
-    cause: "سقف خط اشتراکی پر شد.",
-    action: "از خط اختصاصی استفاده کنید یا صبر کنید.",
-    retry: "limit-reset",
-  }],
-  [19, {
-    code: 19,
-    name: "CreditIsLow",
-    fa: "اعتبار حساب کافی نیست",
-    cause: "اعتبار کمتر از ۱ است. پیش از ارسال بررسی می‌شود.",
-    action: "حساب را شارژ کنید.",
-    retry: "never",
-  }],
-  [20, {
-    code: 20,
-    name: "TooManyRequests",
-    fa: "تعداد درخواست بیش از حد مجاز است",
-    cause: "محدودکننده نرخ درخواست فعال شد. جزئیات در متن Error.",
-    action: "نرخ را پایین بیاورید و backoff نمایی بزنید.",
-    retry: "backoff",
-  }],
-  [100, {
-    code: 100,
-    name: "InternalError",
-    fa: "خطا داخلی سیستم",
-    cause: "استثنای مدیریت‌نشده در سرور.",
-    action: "کورکورانه دوباره نفرستید. اول با UserTraceId وضعیت را از StatusByUserTraceId بگیرید. اگر ثبت نشده بود، دوباره بفرستید.",
-    retry: "backoff",
-  }],
-]);
-
-export const statusCodes: ReadonlyMap<number, StatusCode> = new Map([
-  [0, {
-    code: 0,
-    fa: "در صف سامانه",
-    description: "پیام ثبت شده و هنوز ارسال نشده است.",
-    action: "چند دقیقه بعد دوباره استعلام کنید. دوباره ارسال نکنید.",
-    disposition: "pending",
-  }],
-  [1, {
-    code: 1,
-    fa: "ارسال شده، بدون وضعیت",
-    description: "پیام تحویل شبکه شده ولی هنوز رسید تحویلی نیامده است.",
-    action: "منتظر بمانید. ممکن است بعداً به تحویل به گوشی یا نرسیده به گوشی تغییر کند. بعضی خطوط اصلاً رسید تحویل ندارند و در همین وضعیت می‌مانند.",
-    disposition: "pending",
-  }],
-  [2, {
-    code: 2,
-    fa: "ارسال شده، در صف",
-    description: "پیام در صف ارسال شبکه است.",
-    action: "وضعیت موقت است. بعداً دوباره استعلام کنید.",
-    disposition: "pending",
-  }],
-  [3, {
-    code: 3,
-    fa: "در انتظار تحویل گوشی",
-    description: "پیام فرستاده شده و منتظر تحویل به گوشی است. معمولاً گوشی خاموش یا خارج از دسترس است.",
-    action: "منتظر بمانید. تا زمان انقضای پیام در شبکه ممکن است تحویل شود.",
-    disposition: "pending",
-  }],
-  [4, {
-    code: 4,
-    fa: "تحویل به گوشی",
-    description: "پیام با موفقیت به گوشی رسید.",
-    action: "استعلام را متوقف کنید.",
-    disposition: "final",
-  }],
-  [5, {
-    code: 5,
-    fa: "نرسیده به گوشی",
-    description: "پیام فرستاده شد ولی تا زمان انقضا به گوشی نرسید.",
-    action: "در صورت نیاز بعداً دوباره ارسال کنید.",
-    disposition: "final",
-  }],
-  [6, {
-    code: 6,
-    fa: "خطا در ارسال",
-    description: "ارسال با خطا مواجه شد.",
-    action: "شماره و خط فرستنده را بررسی و یک بار دیگر ارسال کنید. اگر تکرار شد، با شناسه پیام به پشتیبانی اطلاع بدهید.",
-    disposition: "final",
-  }],
-  [7, {
-    code: 7,
-    fa: "گیرنده مسدود",
-    description: "گیرنده در فهرست سیاه سراسری است.",
-    action: "این شماره را از فهرست خود حذف کنید. ارسال مجدد همیشه همین نتیجه را می‌دهد.",
-    disposition: "final",
-  }],
-  [8, {
-    code: 8,
-    fa: "شناسه پیدا نشد",
-    description: "این شناسه در حساب شما وجود ندارد.",
-    action: "مطمئن شوید شناسه درست است و متعلق به همین حساب. اگر پیامی با این شناسه فرستاده بودید، یعنی ارسال ثبت نشده و باید دوباره بفرستید.",
-    disposition: "not-found",
-  }],
-  [9, {
-    code: 9,
-    fa: "منقضی",
-    description: "پیام پیش از ارسال منقضی شد.",
-    action: "اگر پیام هنوز ارزش دارد دوباره بفرستید. برای پیام‌های حساس به زمان، مهلت مجاز تأخیر را واقع‌بینانه تنظیم کنید.",
-    disposition: "final",
-  }],
-  [10, {
-    code: 10,
-    fa: "نامشخص",
-    description: "وضعیت دریافتی از شبکه قابل تفسیر نبود.",
-    action: "مثل بدون وضعیت رفتار کنید و چند بار دیگر استعلام کنید. اگر ماندگار شد و پیام مهم بود، شناسه را به پشتیبانی بدهید.",
-    disposition: "pending",
-  }],
-  [11, {
-    code: 11,
-    fa: "دریافت کننده نامعتبر",
-    description: "شماره گیرنده غیرفعال است.",
-    action: "شماره را اصلاح یا از فهرست حذف کنید.",
-    disposition: "final",
-  }],
-  [12, {
-    code: 12,
-    fa: "گیرنده در لیست سیاه اکانت شماست",
-    description: "خودتان این شماره را در فهرست سیاه حسابتان قرار داده‌اید.",
-    action: "اگر عمدی نبوده، شماره را از فهرست سیاه پنل بردارید و دوباره بفرستید.",
-    disposition: "final",
-  }],
-  [13, {
-    code: 13,
-    fa: "گیرنده نامعتبر",
-    description: "شبکه این شماره را نامعتبر یا ناموجود اعلام کرد.",
-    action: "شماره را اصلاح کنید. ارسال مجدد بدون اصلاح نتیجه‌ای ندارد.",
-    disposition: "final",
-  }],
-  [14, {
-    code: 14,
-    fa: "متن بلاک",
-    description: "متن پیام حاوی کلمه یا الگوی غیرمجاز بوده و رد شده است.",
-    action: "متن را بازنویسی کنید و به لینک‌ها و عبارات تبلیغاتی حساس دقت کنید. برای متن‌های تکرارشونده از قالب تأییدشده استفاده کنید.",
-    disposition: "final",
-  }],
-  [15, {
-    code: 15,
-    fa: "لغو دریافت توسط گیرنده",
-    description: "گیرنده دریافت پیام از این سرویس را لغو کرده است.",
-    action: "شماره را از فهرست ارسال خود خارج کنید.",
-    disposition: "final",
-  }],
-  [16, {
-    code: 16,
-    fa: "بلاک شده",
-    description: "ارسال این پیام مسدود شده است.",
-    action: "برای بررسی دلیل با پشتیبانی تماس بگیرید. تکرار ارسال کمکی نمی‌کند.",
-    disposition: "final",
-  }],
-  [17, {
-    code: 17,
-    fa: "اتمام سقف ارسال روزانه",
-    description: "پیام ارسال نشد چون سهمیه روزانه پر بود.",
-    action: "پس از ریست روزانه دوباره بفرستید یا افزایش سقف بگیرید.",
-    disposition: "not-sent",
-  }],
-  [18, {
-    code: 18,
-    fa: "اتمام سقف ارسال API",
-    description: "پیام ارسال نشد چون سهمیه وب‌سرویس پر بود.",
-    action: "پس از آزاد شدن سهمیه دوباره بفرستید یا افزایش سقف بگیرید.",
-    disposition: "not-sent",
-  }],
-  [19, {
-    code: 19,
-    fa: "اتمام سقف ارسال شبانه",
-    description: "پیام در بازه شبانه و بیش از سقف مجاز آن بازه بود.",
-    action: "ارسال را به ساعات مجاز روز منتقل کنید و دوباره بفرستید.",
-    disposition: "not-sent",
-  }],
-  [20, {
-    code: 20,
-    fa: "اتمام سقف خط اشتراکی",
-    description: "سهمیه خط اشتراکی پر بود.",
-    action: "از خط اختصاصی استفاده کنید یا تا آزاد شدن سهمیه صبر کنید.",
-    disposition: "not-sent",
-  }],
-  [21, {
-    code: 21,
-    fa: "حساب احراز نشده",
-    description: "پیام ارسال نشد چون احراز هویت حساب کامل نیست.",
-    action: "احراز هویت را در پنل انجام دهید و سپس دوباره بفرستید.",
-    disposition: "not-sent",
-  }],
-]);
-
-export const templateStatuses: ReadonlyMap<number, TemplateStatus> = new Map([
-  [1, {
-    code: 1,
-    fa: "در انتظار بررسی",
-    description: "قالب ثبت شده و منتظر بررسی ادمین است. تا تأیید نشود قابل ارسال نیست.",
-    sendable: false,
-  }],
-  [2, {
-    code: 2,
-    fa: "تأیید شده",
-    description: "قالب تأیید شده و قابل ارسال است.",
-    sendable: true,
-  }],
-  [3, {
-    code: 3,
-    fa: "رد شده",
-    description: "ادمین قالب را رد کرده است. پنل بین «قابل ویرایش» و «غیر قابل ویرایش» فرق می‌گذارد، ولی API برای هر دو ۳ برمی‌گرداند.",
-    sendable: false,
-  }],
-]);
-
-// فهرست کدهای خطا بسته است. spec می‌گوید هر کد دیگری که دیده شد مثل ۱۰۰
-// رفتار کند، پس کد ناشناخته هم همان جواب را می‌گیرد و بی‌پاسخ نمی‌ماند.
-const internalError = errorCodes.get(100) as ErrorCode;
-
-export function describeError(code: number): ErrorCode {
-  return errorCodes.get(code) ?? internalError;
-}
-
-export function describeStatus(code: number): StatusCode | undefined {
-  return statusCodes.get(code);
-}
-
-export function describeTemplateStatus(code: number): TemplateStatus | undefined {
-  return templateStatuses.get(code);
+export const codeTables: Record<string, CodeInfo[]> = {
+  "error-codes": [
+    {
+      "code": 1,
+      "name": "InvalidApiKey",
+      "fa": "1 — ApiKey نادرست است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 2,
+      "name": "ApiIsNotActive",
+      "fa": "2 — ارسال از وبسرویس برای این کاربر فعال نشده است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 3,
+      "name": "UserIsNotActive",
+      "fa": "3 — کاربر فعال نیست",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 4,
+      "name": "ApiTemproryDeactive",
+      "fa": "4 — ارسال از طریق Api موقتا غیر فعال است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 5,
+      "name": "MethodIsDeactive",
+      "fa": "5 — ارسال از طریق این متد موقتا غیر فعال است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 6,
+      "name": "NoAuthntication",
+      "fa": "6 — احراز هویت حساب انجام نشده است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 8,
+      "name": "AccountInfoIsIncomplete",
+      "fa": "8 — اطلاعات هویتی کاربر به صورت کامل درج نشده است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 9,
+      "name": "InvalidParameters",
+      "fa": "9 — مقادیر ورودی نادرست است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 10,
+      "name": "IpIsNotValid",
+      "fa": "10 — آی پی درخواست دهنده در لیست آی پی های معتبر نیست",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 11,
+      "name": "MalformattedApiKey",
+      "fa": "11 — فرمت ورودی ApiKey نادرست است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 12,
+      "name": "InvalidSender",
+      "fa": "12 — شماره ارسال کننده نادرست است",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 13,
+      "name": "InvalidDestination",
+      "fa": "13 — شماره دریافت کننده باید با 9 یا 989 شروع شود",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 14,
+      "name": "UnauthorizedMethod",
+      "fa": "14 — شما به این متد دسترسی ندارید",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 15,
+      "name": "DailyLimitReached",
+      "fa": "15 — سقف ارسال روزانه به پایان رسید",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 16,
+      "name": "ApiLimitReached",
+      "fa": "16 — سقف ارسال Api به پایان رسید",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 17,
+      "name": "NightlyLimitReached",
+      "fa": "17 — سقف ارسال شبانه به پایان رسید",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 18,
+      "name": "ShareLineLimitReached",
+      "fa": "18 — سقف ارسال خط اشتراکی به پایان رسید",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 19,
+      "name": "CreditIsLow",
+      "fa": "19 — اعتبار حساب کافی نیست",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 20,
+      "name": "OtpApiLimitReached",
+      "fa": "20 — سقف ارسال OTP وب‌سرویس به پایان رسید",
+      "cause": "سهمیه ارسال OTP حساب به پایان رسیده است. سهمیه برای هر کاربر جداگانه در پنل مشخص می‌شود و به سهمیه ارسال روزانه و شبانه تقسیم شده است.",
+      "action": "سهمیه ارسال OTP روزانه و شبانه حساب را در پنل کاربری بررسی کنید.",
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند. ساختار سهمیه را مالک سرویس تأیید کرده است؛ این کد با محدودیت نرخ درخواست HTTP 429 متفاوت است."
+    },
+    {
+      "code": 21,
+      "name": "DailyPartLimitReached",
+      "fa": "21 — سقف تعداد پارت ارسالی روزانه به پایان رسید",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 22,
+      "name": "DailyCreditLimitReached",
+      "fa": "22 — سقف اعتبار مصرفی روزانه به پایان رسید",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 23,
+      "name": "InvalidSendTime",
+      "fa": "23 — زمان ارسال زمان‌بندی‌شده نامعتبر است (خارج از بازه مجاز)",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 24,
+      "name": "RecipientVoiceLimitReached",
+      "fa": "24 — سقف تماس صوتی کد یکبارمصرف برای این شماره پر شده است (فاصله‌ی دو تماس یا سقف روزانه)",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 100,
+      "name": "InternalError",
+      "fa": "100 — خطا داخلی سیستم",
+      "cause": null,
+      "action": null,
+      "retry": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    }
+  ],
+  "status-codes": [
+    {
+      "code": 0,
+      "name": "InQueue",
+      "fa": "در صف سامانه",
+      "description": "در صف سامانه",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 1,
+      "name": "SentNoStatus",
+      "fa": "ارسال شده، بدون وضعیت",
+      "description": "ارسال شده، بدون وضعیت",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 2,
+      "name": "SentInQueue",
+      "fa": "ارسال شده، در صف",
+      "description": "ارسال شده، در صف",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 3,
+      "name": "SentPendingToDeliver",
+      "fa": "در انتظار تحویل گوشی",
+      "description": "در انتظار تحویل گوشی",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 4,
+      "name": "Delivered",
+      "fa": "تحویل به گوشی",
+      "description": "تحویل به گوشی",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 5,
+      "name": "SentFailed",
+      "fa": "نرسیده به گوشی",
+      "description": "نرسیده به گوشی",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 6,
+      "name": "Failed",
+      "fa": "خطا در ارسال",
+      "description": "خطا در ارسال",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 7,
+      "name": "BlackList",
+      "fa": "گیرنده مسدود",
+      "description": "گیرنده مسدود",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 8,
+      "name": "NotFound",
+      "fa": "شناسه پیدا نشد",
+      "description": "شناسه پیدا نشد",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 9,
+      "name": "Expired",
+      "fa": "منقضی",
+      "description": "منقضی",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 10,
+      "name": "Unknown",
+      "fa": "نامشخص",
+      "description": "نامشخص",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 11,
+      "name": "DeactiveDestination",
+      "fa": "دریافت کننده نامعتبر",
+      "description": "دریافت کننده نامعتبر",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 12,
+      "name": "UserBlackList",
+      "fa": "گیرنده در لیست سیاه کاربر است",
+      "description": "گیرنده در لیست سیاه کاربر است",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 13,
+      "name": "InvalidDestinationForOperator",
+      "fa": "گیرنده نامعتبر",
+      "description": "گیرنده نامعتبر",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 14,
+      "name": "HasBlockWord",
+      "fa": "متن حاوی کلمه ممنوع",
+      "description": "متن حاوی کلمه ممنوع",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 15,
+      "name": "UnsubscribedByRecepient",
+      "fa": "لغو دریافت توسط گیرنده",
+      "description": "لغو دریافت توسط گیرنده",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 16,
+      "name": "BlockedByRequester",
+      "fa": "بلاک شده",
+      "description": "بلاک شده",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 17,
+      "name": "DailyLimitReached",
+      "fa": "اتمام سقف ارسال روزانه",
+      "description": "اتمام سقف ارسال روزانه",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 18,
+      "name": "ApiLimitReached",
+      "fa": "اتمام سقف ارسال Api",
+      "description": "اتمام سقف ارسال Api",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 19,
+      "name": "NightlyLimitReached",
+      "fa": "اتمام سقف ارسال شبانه",
+      "description": "اتمام سقف ارسال شبانه",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 20,
+      "name": "ShareLineLimitReached",
+      "fa": "اتمام سقف خط اشتراکی",
+      "description": "اتمام سقف خط اشتراکی",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 21,
+      "name": "AccountNotAuthenticated",
+      "fa": "حساب احراز نشده",
+      "description": "حساب احراز نشده",
+      "action": null,
+      "disposition": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    }
+  ],
+  "template-status": [
+    {
+      "code": 1,
+      "name": "Pending",
+      "fa": "در انتظار تأیید",
+      "sendable": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.",
+      "description": "در انتظار تأیید"
+    },
+    {
+      "code": 2,
+      "name": "Approved",
+      "fa": "تأییدشده",
+      "sendable": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.",
+      "description": "تأییدشده"
+    },
+    {
+      "code": 3,
+      "name": "Rejected",
+      "fa": "ردشده",
+      "sendable": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.",
+      "description": "ردشده"
+    },
+    {
+      "code": 4,
+      "name": "RejectedPermanently",
+      "fa": "رد قطعی",
+      "sendable": null,
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.",
+      "description": "رد قطعی"
+    }
+  ],
+  "campaign-status": [
+    {
+      "code": 0,
+      "name": "Draft",
+      "fa": "پیش‌نویس",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 1,
+      "name": "Scheduled",
+      "fa": "زمان‌بندی شده",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 2,
+      "name": "Sending",
+      "fa": "در حال ارسال",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 3,
+      "name": "Paused",
+      "fa": "متوقف‌شده",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 4,
+      "name": "NeedsAttention",
+      "fa": "نیازمند بررسی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 5,
+      "name": "Completed",
+      "fa": "پایان‌یافته",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    }
+  ],
+  "campaign-filter-status": [
+    {
+      "code": 1,
+      "name": "InProgress",
+      "fa": "در جریان",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 2,
+      "name": "NeedsAction",
+      "fa": "نیازمند بررسی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 3,
+      "name": "Completed",
+      "fa": "پایان‌یافته",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    }
+  ],
+  "campaign-recipient-status": [
+    {
+      "code": 1,
+      "name": null,
+      "fa": "در صف ارسال",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 10,
+      "name": null,
+      "fa": "منقضی شد",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 11,
+      "name": null,
+      "fa": "لغو دریافت",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 12,
+      "name": null,
+      "fa": "شماره مسدود",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 13,
+      "name": null,
+      "fa": "رد شد",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 14,
+      "name": null,
+      "fa": "سقف ارسال",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 15,
+      "name": null,
+      "fa": "اعتبار ناکافی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 16,
+      "name": null,
+      "fa": "خطای قیمت‌گذاری",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 17,
+      "name": null,
+      "fa": "اعتبار نماینده ناکافی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 18,
+      "name": null,
+      "fa": "در انتظار بررسی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 19,
+      "name": null,
+      "fa": "در انتظار بررسی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 20,
+      "name": null,
+      "fa": "احراز هویت نشده",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 21,
+      "name": null,
+      "fa": "ارسال نشد",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 22,
+      "name": null,
+      "fa": "حساب مسدود",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 23,
+      "name": null,
+      "fa": "خط غیرمجاز",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 24,
+      "name": null,
+      "fa": "کاربر مسدود",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 25,
+      "name": null,
+      "fa": "خارج از ساعت ارسال",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 26,
+      "name": null,
+      "fa": "حساب نمایشی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 27,
+      "name": null,
+      "fa": "شماره نامعتبر",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 28,
+      "name": null,
+      "fa": "حساب فعال نشده",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 29,
+      "name": null,
+      "fa": "ارسال تکراری",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 30,
+      "name": null,
+      "fa": "متن طولانی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 100,
+      "name": null,
+      "fa": "مسدود تبلیغاتی",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 101,
+      "name": null,
+      "fa": "متن رد شد",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 102,
+      "name": null,
+      "fa": "لغو دریافت نزد اپراتور",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 103,
+      "name": null,
+      "fa": "خط غیرفعال نزد اپراتور",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 104,
+      "name": null,
+      "fa": "خط بدون مجوز لینک",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 150,
+      "name": null,
+      "fa": "رسیده به مخابرات",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 152,
+      "name": null,
+      "fa": "تحویل شد",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 154,
+      "name": null,
+      "fa": "تحویل نشد",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 155,
+      "name": null,
+      "fa": "خطای اپراتور",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    },
+    {
+      "code": 156,
+      "name": null,
+      "fa": "نتیجه نامشخص",
+      "in_api": true,
+      "confirmed": false,
+      "note": "کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند."
+    }
+  ]
+};
+export function describeCode(table: string, code: number): CodeInfo | undefined {
+  return codeTables[table]?.find(row => row.code === code);
 }

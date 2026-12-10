@@ -17,7 +17,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE_REPO="${1:-$ROOT/../sms-webservice-spec}"
-VERSION="v3"
+VERSION="v4"
 
 if [ ! -d "$SOURCE_REPO/specs/$VERSION" ]; then
 	echo "update-spec: no specs/$VERSION under $SOURCE_REPO" >&2

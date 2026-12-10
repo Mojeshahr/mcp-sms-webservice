@@ -1,61 +1,20 @@
-// بودجه ارسال این فرایند.
-//
-// چیزی که باید بسته شود اعتبار کاربر است، نه نرخ درخواست. نرخ را خود سرویس
-// با خطای ۲۰ می‌بندد و کار ما نیست. کار ما این است که یک مدل سردرگم یا ربوده
-// شده نتواند پیش از اینکه آدمی متوجه شود، حساب را خالی کند.
-//
-// شمارنده در دامنه فرایند است، چون سرور stdio یک فرایند به‌ازای هر کلاینت
-// است. ری‌استارت کلاینت آن را صفر می‌کند، و ری‌استارت کار یک آدم است؛ همین
-// یعنی برای ادامه دادن، کسی باید دستی دخالت کند.
-import { ConfigurationError } from "./client.js";
-import { maxMessages } from "./config.js";
+import { ConfigurationError } from './client.js';
+import { maxMessages } from './config.js';
+// Process-local recipient-message reservations, not parts, pulses or money.
 let spent = 0;
-/** آنچه از بودجه مانده است. */
-export function remaining() {
-    return Math.max(0, maxMessages() - spent);
-}
-export function spentSoFar() {
-    return spent;
-}
-/**
- * پیش از ارسال، جا رزرو می‌کند. اگر جا نباشد رد می‌کند و هیچ درخواستی به
- * سرویس نمی‌رود.
- *
- * رزرو پیش از تماس انجام می‌شود، نه بعد از آن. اگر بعد از آن بود، چند ارسال
- * هم‌زمان می‌توانستند با هم از سقف رد شوند.
- */
+export const spentSoFar = () => spent;
+export const remaining = () => Math.max(0, maxMessages() - spent);
 export function reserve(count) {
+    if (!Number.isSafeInteger(count) || count < 0)
+        throw new ConfigurationError('تعداد رزرو بودجه باید عدد صحیح نامنفی باشد.');
     const cap = maxMessages();
-    if (spent + count <= cap) {
-        spent += count;
-        return;
-    }
-    // دو شکست متفاوت، و مدل باید از هم تشخیصشان بدهد. یکی تمام شدن بودجه است،
-    // که کار دیگری از دست مدل برنمی‌آید. دیگری فراخوانی است که از اساس از کل
-    // بودجه بزرگ‌تر است، و آنجا شکستن به دسته‌های کوچک‌تر واقعاً جواب می‌دهد.
-    throw new ConfigurationError(count > cap
-        ? `این فراخوان ${count} پیامک است و از کل بودجه این نشست بزرگ‌تر است: ` +
-            `PAYAM_RESAN_MAX_MESSAGES روی ${cap} تنظیم شده. ` +
-            `یا به حداکثر ${cap} گیرنده بفرستید، یا از کاربر بخواهید سقف را ` +
-            "بالا ببرد. تکرار همین فراخوان جواب نمی‌دهد."
-        : `این ارسال ${count} پیامک است و بودجه این نشست را رد می‌کند: ` +
-            `تا اینجا ${spent} از ${cap} پیامک مصرف شده و ${cap - spent} مانده. ` +
-            `می‌توانید به حداکثر ${cap - spent} گیرنده بفرستید. برای بیشتر، ` +
-            "کاربر باید کلاینت را ری‌استارت کند یا PAYAM_RESAN_MAX_MESSAGES را " +
-            "بالا ببرد. تکرار همین فراخوان جواب نمی‌دهد.");
+    const left = Math.max(0, cap - spent);
+    if (count > left)
+        throw new ConfigurationError(left === 0
+            ? `بودجه این فرایند تمام شده: ${spent} از ${cap}. تکرار ارسال مجاز نیست؛ ادامه نیازمند تصمیم کاربر است.`
+            : `این فراخوان ${count} گیرنده-پیام دارد و از مانده بودجه (${left} از ${cap}) بیشتر است. حداکثر ${left} گیرنده دیگر مجاز است. تکرار همین فراخوان جواب نمی‌دهد.`);
+    spent += count; // Synchronous reservation before any network/approval await.
 }
-/**
- * جای رزروشده را پس می‌دهد، فقط وقتی مطمئنیم چیزی نرفته است.
- *
- * سرویس با کد خطا جواب داده یعنی درخواست رسیده و رد شده، پس پیامکی نرفته و
- * پس دادن بودجه درست است. ولی شکست شبکه یا timeout یعنی نمی‌دانیم؛ ممکن است
- * سرویس ثبتش کرده باشد و پاسخ گم شده باشد. آنجا بودجه پس داده نمی‌شود، چون
- * دست‌کم گرفتن مصرف بدتر از دست‌بالا گرفتن آن است.
- */
-export function refund(count) {
-    spent = Math.max(0, spent - count);
-}
-/** فقط برای آزمون. در یک فرایند واقعی، بودجه تا پایان عمر فرایند می‌ماند. */
-export function resetBudget() {
-    spent = 0;
-}
+export function refund(count) { spent = Math.max(0, spent - count); }
+/** Tests only; real reservations last until process exit. */
+export function resetBudget() { spent = 0; }

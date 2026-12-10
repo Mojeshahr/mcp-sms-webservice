@@ -1,30 +1,80 @@
 {
   "name": "SendTokenSingleByQuery",
-  "title": "ارسال قالب به یک شماره با درخواست GET",
-  "description": "واریانت GET همان SendTokenSingle. همان قالب، همان گیرنده، همان نتیجه.\nتنها فرقش این است که کلید حساب و مقادیر قالب داخل نشانی می‌روند.\n\nپیش‌فرض شما باید SendTokenSingle باشد، نه این. اینجا اگر قالب رمز\nیک‌بارمصرف باشد، خود رمز در لاگ وب‌سرور و در تاریخچه هر واسطی که نشانی\nرا ببیند می‌ماند.\n\nاین ابزار وقتی معنا دارد که کاربر صریحاً واریانت GET را خواسته باشد،\nمثلاً چون دارد یک ادغام قدیمی را عیب‌یابی می‌کند و می‌خواهد همان\nدرخواستی را ببیند که سیستمش می‌فرستد.",
+  "title": "ارسال قالب با پارامترهای نشانی؛ برای حفظ کلید از POST استفاده کنید.",
+  "description": "برای ارسال قالب به یک گیرنده با مقدارهای جداگانه پارامترها. نام فیلدها در JSON، `p1` تا `p10` و در query، `P1` تا `P10` است.\n\nمجوز لازم برای کلید: `Send`. دسترسی OTP حساب نیز باید فعال باشد.\n\nدر این متد، `ApiKey` در پارامترهای نشانی است. در صورت امکان از نسخهٔ POST استفاده کنید.\n\nفقط اگر کاربر صریحاً GET خواست؛ کلید و مقادیر قالب در URL قرار می‌گیرند. POST امن‌تر است.\n\nparts و credit پاسخ را حفظ کنید: هزینه به ریال، parts بخش پیامک یا پالس صوتی. پذیرش به معنی تحویل نیست. dryRun تأیید کاربر محسوب نمی‌شود.",
   "inputSchema": {
     "type": "object",
     "properties": {
       "templateKey": {
         "type": "string",
-        "minLength": 1,
-        "description": "کلید قالب تأییدشده، از TokenList."
+        "minLength": 1
       },
       "destination": {
         "type": "string",
-        "minLength": 1,
-        "description": "شماره گیرنده."
+        "minLength": 1
       },
-      "parameters": {
-        "description": "مقادیر جای‌گاه‌های قالب، به‌ترتیب. درایه اول در {1} می‌نشیند.",
-        "maxItems": 10,
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
+      "p1": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p2": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p3": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p4": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p5": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p6": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p7": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p8": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p9": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "p10": {
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "dryRun": {
-        "description": "با true هیچ پیامکی نمی‌رود و هیچ اعتباری مصرف نمی‌شود؛ فقط نتیجه نرمال‌سازی گزارش می‌شود.",
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
         "type": "boolean"
       }
     },
@@ -32,78 +82,78 @@
       "templateKey",
       "destination"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#"
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
   },
   "outputSchema": {
     "type": "object",
     "properties": {
       "server": {
-        "type": "string",
-        "description": "«آزمایشی» یا «عملیاتی»."
+        "type": "string"
       },
       "warning": {
-        "description": "فقط روی سرور آزمایشی: همه مقادیر این پاسخ ساختگی‌اند.",
         "type": "string"
       },
-      "note": {
-        "description": "توضیح موردی همین فراخوان.",
-        "type": "string"
-      },
-      "dryRun": {
-        "description": "اگر true بود، هیچ چیزی فرستاده نشد و این فقط پیش‌نمایش است.",
-        "type": "boolean"
-      },
-      "normalized": {
-        "description": "فقط شماره‌هایی که واقعاً عوض شدند. اگر هیچ‌کدام، این فیلد نمی‌آید.",
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "given": {
-              "type": "string",
-              "description": "آنچه داده شد."
-            },
-            "sent": {
-              "type": "string",
-              "description": "آنچه واقعاً فرستاده شد."
+      "result": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "شناسه پیام در سامانه."
+                },
+                "userTraceId": {
+                  "description": "شناسه پیگیری شما؛ اگر وارد نشده باشد null است.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "parts": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "تعداد پارت‌های پیام هنگام ثبت ارسال."
+                },
+                "credit": {
+                  "type": "number",
+                  "description": "هزینه پیام هنگام ثبت ارسال، به ریال."
+                },
+                "sender": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "شماره خطی که رمز یک‌بارمصرف را ارسال کرده است."
+                },
+                "finalText": {
+                  "type": "string",
+                  "description": "متن نهایی پیامک یا متن خوانده‌شده در تماس؛ در ارسال صوتی `parts` تعداد پالس‌های قابل پرداخت است."
+                }
+              },
+              "additionalProperties": {},
+              "description": "اطلاعات پیام رمز یک‌بارمصرف پذیرفته‌شده برای ارسال."
             }
           },
-          "required": [
-            "given",
-            "sent"
-          ],
-          "additionalProperties": false
-        }
+          {
+            "type": "null"
+          }
+        ],
+        "description": "نتیجه درخواست؛ در صورت خطا null است."
       },
-      "messages": {
-        "description": "تعداد پیامک این فراخوان. فقط در پیش‌نمایش می‌آید.",
-        "type": "number"
+      "dryRun": {
+        "type": "boolean"
       },
-      "textLength": {
-        "description": "طول متن، فقط در پیش‌نمایش.",
-        "type": "number"
-      },
-      "Sender": {
-        "description": "خط فرستنده پس از نرمال‌سازی.",
-        "type": "string"
-      },
-      "TemplateKey": {
-        "description": "کلید قالب، در ابزارهای قالب.",
-        "type": "string"
-      },
-      "Destination": {
-        "description": "گیرنده، در ابزارهای تک‌گیرنده.",
-        "type": "string"
-      },
-      "parameters": {
-        "description": "مقادیر جای‌گاه قالب، فقط در پیش‌نمایش.",
-        "type": "array",
-        "items": {
+      "preview": {
+        "type": "object",
+        "propertyNames": {
           "type": "string"
-        }
+        },
+        "additionalProperties": {}
       },
-      "recipients": {
-        "description": "گیرندگان پس از نرمال‌سازی. فقط در پیش‌نمایش.",
+      "normalized": {
         "type": "array",
         "items": {
           "type": "object",
@@ -113,73 +163,49 @@
           "additionalProperties": {}
         }
       },
-      "Result": {
-        "description": "نتیجه ارسال واقعی. در پیش‌نمایش نمی‌آید.",
+      "traceIds": {
         "type": "array",
         "items": {
           "type": "object",
-          "properties": {
-            "Id": {
-              "description": "شناسه سامانه، رشته چون int64 است. به StatusById بدهید.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "UserTraceId": {
-              "description": "شناسه پی‌گیری. به StatusByUserTraceId بدهید.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "Sender": {
-              "description": "خطی که پیامک از آن رفت.",
-              "type": "string"
-            },
-            "FinalText": {
-              "description": "متن نهایی پس از پر شدن قالب.",
-              "type": "string"
-            }
+          "propertyNames": {
+            "type": "string"
           },
-          "required": [
-            "Id",
-            "UserTraceId"
-          ],
-          "additionalProperties": false
+          "additionalProperties": {}
         }
-      },
-      "traceIdsMintedByServer": {
-        "description": "اگر آمد، شناسه‌های پی‌گیری را سرور ساخته است.",
-        "type": "string"
-      },
-      "note2": {
-        "description": "توضیح دوم، در ابزارهای قالب.",
-        "type": "string"
       },
       "budget": {
         "type": "object",
         "properties": {
           "sent": {
-            "type": "number",
-            "description": "پیامک مصرف‌شده تا اینجا."
+            "type": "number"
           },
           "remaining": {
-            "type": "number",
-            "description": "پیامکی که تا سقف مانده."
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
           }
         },
         "required": [
           "sent",
-          "remaining"
+          "remaining",
+          "unit"
         ],
-        "additionalProperties": false,
-        "description": "بودجه این نشست. با ری‌استارت کلاینت صفر می‌شود."
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
       }
     },
     "required": [
-      "server",
-      "budget"
+      "server"
     ],
     "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false

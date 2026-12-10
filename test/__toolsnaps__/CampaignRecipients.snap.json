@@ -1,0 +1,322 @@
+{
+  "name": "CampaignRecipients",
+  "title": "دریافت صفحه‌بندی‌شده گیرندگان و وضعیت تحویل؛ پس از آماده شدن فهرست گیرندگان.",
+  "description": "برای دریافت یک صفحه از گیرندگان کمپین و وضعیت آن‌ها. دریافت فهرست پس از `recipientsSeeded: true` ممکن است. وضعیت `null` یعنی ارسال به آن گیرنده هنوز انجام نشده است؛ هزینه هر گیرنده در `reducedCredit` می‌آید.\n\nمجوز لازم برای کلید: `SendCampaign`.\n\nابتدا recipientsSeeded را در CampaignGet بررسی کنید. صفحه‌بندی از ۱؛ وضعیت گیرندگان کمپین جدول جدا از StatusById دارد. null یعنی هنوز ارسال نشده.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "شناسه دریافتی از ایجاد پیش‌نویس یا ثبت کمپین."
+      },
+      "page": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "شماره صفحه از 1 شروع می‌شود؛ اندازه صفحه را سرور تعیین می‌کند."
+      }
+    },
+    "required": [
+      "campaignId"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "شماره صفحه از 1 شروع می‌شود؛ اندازه صفحه را سرور تعیین می‌کند."
+              },
+              "totalPages": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "تعداد صفحه‌های موجود."
+              },
+              "totalCount": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "تعداد کل نتایج در همه صفحه‌ها."
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mobile": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "شمارهٔ گیرنده، مانند 9120000001 یا 989120000001. فقط کد تأیید صوتی شمارهٔ ثابت را هم می‌پذیرد."
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 1
+                            },
+                            {
+                              "type": "number",
+                              "const": 10
+                            },
+                            {
+                              "type": "number",
+                              "const": 11
+                            },
+                            {
+                              "type": "number",
+                              "const": 12
+                            },
+                            {
+                              "type": "number",
+                              "const": 13
+                            },
+                            {
+                              "type": "number",
+                              "const": 14
+                            },
+                            {
+                              "type": "number",
+                              "const": 15
+                            },
+                            {
+                              "type": "number",
+                              "const": 16
+                            },
+                            {
+                              "type": "number",
+                              "const": 17
+                            },
+                            {
+                              "type": "number",
+                              "const": 18
+                            },
+                            {
+                              "type": "number",
+                              "const": 19
+                            },
+                            {
+                              "type": "number",
+                              "const": 20
+                            },
+                            {
+                              "type": "number",
+                              "const": 21
+                            },
+                            {
+                              "type": "number",
+                              "const": 22
+                            },
+                            {
+                              "type": "number",
+                              "const": 23
+                            },
+                            {
+                              "type": "number",
+                              "const": 24
+                            },
+                            {
+                              "type": "number",
+                              "const": 25
+                            },
+                            {
+                              "type": "number",
+                              "const": 26
+                            },
+                            {
+                              "type": "number",
+                              "const": 27
+                            },
+                            {
+                              "type": "number",
+                              "const": 28
+                            },
+                            {
+                              "type": "number",
+                              "const": 29
+                            },
+                            {
+                              "type": "number",
+                              "const": 30
+                            },
+                            {
+                              "type": "number",
+                              "const": 100
+                            },
+                            {
+                              "type": "number",
+                              "const": 101
+                            },
+                            {
+                              "type": "number",
+                              "const": 102
+                            },
+                            {
+                              "type": "number",
+                              "const": 103
+                            },
+                            {
+                              "type": "number",
+                              "const": 104
+                            },
+                            {
+                              "type": "number",
+                              "const": 150
+                            },
+                            {
+                              "type": "number",
+                              "const": 152
+                            },
+                            {
+                              "type": "number",
+                              "const": 154
+                            },
+                            {
+                              "type": "number",
+                              "const": 155
+                            },
+                            {
+                              "type": "number",
+                              "const": 156
+                            }
+                          ],
+                          "description": "وضعیت گیرندهٔ کمپین؛ این کدها با وضعیت‌های StatusById تفاوت دارند.\n\n* 1: در صف ارسال\n* 10: منقضی شد\n* 11: لغو دریافت\n* 12: شماره مسدود\n* 13: رد شد\n* 14: سقف ارسال\n* 15: اعتبار ناکافی\n* 16: خطای قیمت‌گذاری\n* 17: اعتبار نماینده ناکافی\n* 18: در انتظار بررسی\n* 19: در انتظار بررسی\n* 20: احراز هویت نشده\n* 21: ارسال نشد\n* 22: حساب مسدود\n* 23: خط غیرمجاز\n* 24: کاربر مسدود\n* 25: خارج از ساعت ارسال\n* 26: حساب نمایشی\n* 27: شماره نامعتبر\n* 28: حساب فعال نشده\n* 29: ارسال تکراری\n* 30: متن طولانی\n* 100: مسدود تبلیغاتی\n* 101: متن رد شد\n* 102: لغو دریافت نزد اپراتور\n* 103: خط غیرفعال نزد اپراتور\n* 104: خط بدون مجوز لینک\n* 150: رسیده به مخابرات\n* 152: تحویل شد\n* 154: تحویل نشد\n* 155: خطای اپراتور\n* 156: نتیجه نامشخص\n\nجدول کدها در `codes/campaign-recipient-status.yaml`."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "statusTitle": {
+                      "type": "string",
+                      "description": "عنوان قابل خواندن وضعیت."
+                    },
+                    "reducedCredit": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "هزینه خالص این گیرنده؛ مبلغ کسرشده منهای مبلغ برگشتی."
+                    },
+                    "sentAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "زمان محلی تهران با مبنای UTC+03:30، بدون پسوند منطقه زمانی؛ قالب YYYY-MM-DDTHH:mm:ss با بخش اعشاری اختیاری ثانیه است."
+                    }
+                  },
+                  "additionalProperties": {},
+                  "description": "اطلاعات یک گیرنده کمپین؛ مبالغ به ریال است."
+                },
+                "description": "نتایج این صفحه."
+              }
+            },
+            "additionalProperties": {},
+            "description": "یک صفحه از نتایج؛ از `page: 1` تا `totalPages`."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

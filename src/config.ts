@@ -1,66 +1,16 @@
-// تنظیماتی که کلاینت MCP در محیط سرور می‌گذارد.
-//
-// هر متغیر اینجا یک بار خوانده و معنا می‌شود، تا در ابزارها فقط نتیجه دیده
-// شود. کلید و انتخاب سرور در client.ts می‌مانند، چون آنجا مصرف می‌شوند.
-
-import { ConfigurationError } from "./client.js";
-
-/**
- * حالت فقط‌خواندنی. با این، شش ابزار ارسال اصلاً ثبت نمی‌شوند و در فهرست
- * ابزارهای مدل نمی‌آیند. پنهان کردن بهتر از رد کردن است: ابزاری که در فهرست
- * نیست، مدل وسوسه نمی‌شود صدایش بزند و بعد خطا بگیرد.
- *
- * پیش‌فرض خاموش است، پس کسی که چیزی تنظیم نکرده همان رفتار قبلی را می‌بیند.
- */
+import { ConfigurationError } from './client.js';
 export function readOnly(): boolean {
-  const value = process.env["PAYAM_RESAN_READONLY"]?.trim().toLowerCase();
-  return value === "1" || value === "true" || value === "yes";
+  return ['1', 'true', 'yes'].includes(process.env['PAYAM_RESAN_READONLY']?.trim().toLowerCase() ?? '');
 }
-
-/**
- * خط فرستنده پیش‌فرض. اگر گذاشته شده باشد، پارامتر sender در ابزارهای ارسال
- * اختیاری می‌شود و نبودنش یعنی همین خط. اگر گذاشته نشده باشد، هر ارسالی
- * خودش باید خط را بگوید و مدل حق ندارد خطی از خودش فرض کند.
- */
 export function defaultSender(): string | undefined {
-  const value = process.env["PAYAM_RESAN_SENDER"]?.trim();
-  return value ? value : undefined;
+  return process.env['PAYAM_RESAN_SENDER']?.trim() || undefined;
 }
-
-/** بیشترین گیرنده‌ای که یک فراخوان می‌تواند داشته باشد، طبق spec. */
-export const mostInOneCall = 99;
-
-/** بودجه پیش‌فرض، حدود ده فراخوان پر. */
-const defaultBudget = 1000;
-
-/**
- * سقف کل پیامکی که این فرایند می‌فرستد.
- *
- * واحد عمداً پیامک است، نه فراخوان. آنچه باید بسته شود اعتبار کاربر است، و
- * یک فراخوان SendBulk تا نود و نه پیامک است. سقف برحسب فراخوان، خسارت را
- * نود و نه برابر دست‌کم می‌گیرد.
- *
- * هر عدد صحیح نامنفی پذیرفته می‌شود، از جمله عددهای کمتر از نود و نه.
- * اولین بار اینجا کفی به اندازه یک فراخوان پر گذاشته شده بود، با این استدلال
- * که سروری که یک تماس کامل را هم نمی‌تواند انجام دهد به درد نمی‌خورد. آن
- * استدلال از طراحی «سقف در دقیقه» آمده بود و برای بودجه غلط است: بودجه سی
- * یعنی «در کل بیش از سی پیامک نمی‌خواهم»، و رد شدن یک فراخوان نود و نه‌تایی
- * زیر آن سقف، خود قابلیت است نه نقصش. ضمناً آن کف، سروری را که فقط برای
- * خواندن وضعیت نصب شده بود هم کامل از کار می‌انداخت.
- *
- * صفر هم پذیرفته است و یعنی «هیچ ارسالی». اگر منظور این است، PAYAM_RESAN_READONLY
- * صریح‌تر است، چون ابزارهای ارسال را از فهرست هم بیرون می‌برد.
- */
 export function maxMessages(): number {
-  const raw = process.env["PAYAM_RESAN_MAX_MESSAGES"]?.trim();
-  if (!raw) return defaultBudget;
-
-  const value = Number(raw);
-  if (!Number.isSafeInteger(value) || value < 0) {
-    throw new ConfigurationError(
-      "PAYAM_RESAN_MAX_MESSAGES باید یک عدد صحیح نامنفی باشد. " +
-        `مقدار داده‌شده: ${raw}`,
-    );
+  const raw = process.env['PAYAM_RESAN_MAX_MESSAGES']?.trim();
+  if (!raw) return 1000;
+  const cap = Number(raw);
+  if (!Number.isSafeInteger(cap) || cap < 0) {
+    throw new ConfigurationError('PAYAM_RESAN_MAX_MESSAGES باید یک عدد صحیح نامنفی باشد.');
   }
-  return value;
+  return cap;
 }

@@ -1,191 +1,112 @@
 # Contributing
 
-Maintainer notes for this repository: the rules that keep it consistent with the
-other repositories in this organisation and with the documentation site.
+This is the V4-only, stdio MCP server for Payam Resan. Read [AGENTS.md](AGENTS.md)
+for operational guidance and [README.en.md](README.en.md) for installation.
 
-If you came here to use this repository rather than change it, read `AGENTS.md`
-instead.
+## Contract first
 
-## Rule one: the spec is the source, and it is vendored
-
-`spec/v3/` is a copy of `sms-webservice-spec`, and `spec/SOURCE` records the
-revision it came from. Nothing here reads the network at build time, so a build
-from any checkout produces the same tool descriptions.
-
-To take a newer spec:
+[spec/v4/](spec/v4/) is vendored from the authoritative API reference.
+[spec/SOURCE](spec/SOURCE) records its revision. Refresh explicitly:
 
 ```bash
-./tools/update-spec.sh          # copies specs/v3 and rewrites spec/SOURCE
-node tools/generate-codes.mjs   # rebuilds src/codes.ts
+./tools/update-spec.sh /path/to/sms-webservice-spec
+npm run codes
 ```
 
-Read the diff before committing. A change in the spec is a change in what the
-server tells the model.
+[tools/generate-codes.mjs](tools/generate-codes.mjs) generates both
+[src/contract.ts](src/contract.ts) (all request/result schemas and operations) and
+[src/codes.ts](src/codes.ts) (six independent code tables). Do not edit generated
+files. Build-time drift checks are offline. Do not copy V3 policies into unknown
+V4 policy values: null means unconfirmed, not false or permission to retry.
+The icon is generated independently from the existing SVG.
 
-## Rule two: src/codes.ts and src/icon.ts are generated
+## Tool behavior
 
-The error, status and template tables come from `spec/v3/codes/*.yaml`. Editing
-`src/codes.ts` by hand is pointless: the next generator run reverts it, and
-`npm run build` fails first, because `prebuild` runs the drift check.
+[src/schema.ts](src/schema.ts) adapts the subset of OpenAPI used by the vendored
+contract to Zod. Unsupported schema constructs must fail, not disappear.
+MCP inputs use camelCase, strings for phone numbers and IDs, and a configured
+sender fallback. The adapter adds practical required inputs but does not invent
+a V4 99-recipient ceiling. The local process budget remains independent.
+GET template variants translate to the exact PascalCase query names once.
+POST uses apiKey in JSON; never expose credentials as MCP arguments.
 
-If a code's wording is wrong, fix it in the spec repository, vendor the spec
-again, and regenerate.
+[src/tools/catalog.ts](src/tools/catalog.ts) defines all 26 tool mappings and
+agent-specific guidance. Keep one tool per HTTP operation, including GET variants.
+[src/tools/register.ts](src/tools/register.ts) centralizes normalization, dry runs,
+budget reservation, output validation and campaign authorization. The wire result
+is preserved, including parts, credit, rejectionReason, row errors and pagination.
+Every success has matching text and structuredContent; errors are text plus isError.
+Never print human messages to stdout: it belongs to JSON-RPC.
 
-## Rule three: stdout belongs to the protocol
+## Read-and-prepare mode
 
-On the stdio transport, standard output carries the JSON-RPC messages. A single
-`console.log` corrupts the stream and the client drops the connection. Anything
-meant for a person goes to `stderr`.
+PAYAM_RESAN_READONLY exposes eight queries plus CampaignCreateDraft. Draft creation
+is intentionally allowed although it creates server-side preparation data. Its
+annotation is not read-only, but it does not send or charge. Inbox retrieval consumes
+messages and is never registered in this mode. Neither are phonebook writes,
+sending tools, campaign finalization or campaign submission.
 
-## Rule four: the sandbox is the default, and only one method escapes it
+## Confirmation and campaigns
 
-With `PAYAM_RESAN_ENV` unset the server talks to `V3SandBox`. Any value other
-than `production` keeps it there, deliberately: a typo must not send a real
-message.
+CampaignFinalizeDraft and CampaignSubmit require explicit client form approval.
+For a draft prepared in this process/environment, its normalized content, selection,
+schedule, recipient count, exclusions and rial estimate are shown through an MCP
+form elicitation with an unchecked approval field. Only an explicit accepted true
+response proceeds. Tool arguments cannot supply approval. Clients without form
+elicitation fail closed. Normal MCP tool annotations are not an approval gate.
 
-`TokenList` is the exception. The sandbox does not implement it and answers
-`404`, so that one tool always calls production. The spec exempts it from the
-credit check and it sends nothing, so this costs nothing, but it does mean
-`TokenList` needs a key that is valid on production even in sandbox mode. Its
-failure path says so, because otherwise a test key produces a bare
-`ApiKey نادرست است` while every other tool works.
+An existing draft (including one prepared in read-only mode before restarting)
+can also be finalized. CampaignGet supplies its current content, schedule and
+recipient count. Because that endpoint supplies neither a price quote nor full
+target selectors, the approval form explicitly discloses those unavailable values
+and the cost incurred by finalization. Never invent a quote from reducedCredit.
+The user can decline and prepare a fresh draft for an estimate instead.
 
-## Rule five: tool descriptions are written for a model
+CampaignSubmit additionally binds previewId to the exact normalized submission
+payload. It calls the actual submit endpoint; its separate estimation draft remains
+on the account. Prefer finalizing the existing draft to avoid an extra draft.
+Before either spending operation, re-read the draft, require draft status and compare
+available content/count/schedule data. Null scheduledAt is not proof of immediate
+sending. There is no API atomic revision/price lock; requiredCredit is an estimate,
+not a server-enforced maximum charge. Do not claim stronger guarantees.
 
-They are the reason this repository is not a generated wrapper. Each one says
-what the method does, when **not** to reach for it, and the trap that comes
-with it. Two pairs need that care:
+Successful or uncertain campaign executions cannot be repeated using the same
+preview in this process. Query CampaignGet after uncertainty. A definite API
+rejection releases the reservation and permits another separately approved attempt.
+Cached previews, execution locks and recipient budgets are process-local. A restart
+loses them; check previous campaign status, not a blind retry.
 
-- `Send` and `SendBulk` do the same job. `SendBulk` keeps the key out of the
-  URL and accepts a trace id, so its description says to prefer it.
-- `SendTokenSingle` and `SendTokenSingleByQuery` sit on one path and differ
-  only by verb. Without an explicit steer, a model picks between them at
-  random, and the `GET` one writes the one-time password into the web server
-  log.
+## Budget and recovery
 
-## Rule six: what the model gets back
+The existing PAYAM_RESAN_MAX_MESSAGES cap counts recipient-messages, including
+simulated sends. It does not cap SMS parts, voice pulses or money. Campaigns reserve
+the draft's totalRecipients; drafts and dry runs do not consume budget. Reserve
+synchronously before sending/approval so concurrent calls cannot overspend the cap.
+Refund only a definite rejection. Timeout, invalid response, API 100 and unknown
+errors retain their reservations. Return traceIds on success AND error. Never
+reconstruct recovery IDs from the service's response alone.
 
-Service field names stay exactly as the service spells them, including `Form`
-in the inbox answer, which is the service's own typo. Fields this server adds
-start with a lowercase letter: `warning`, `server`, `note`, `normalized`,
-`meaning`, `action`, `disposition`, `sendable`, `creditUnit`.
+HTTP 429 and Retry-After are distinct from API error 20 (OTP quota). Include
+moreInfo on errors. Keep body reading inside the timeout/error boundary and do not
+echo GET URLs or fetch exception text. Never automatically fall back to production.
+SendMultiple is unavailable in the V4 sandbox; local dryRun still works.
 
-Every sandbox answer carries `warning`, ahead of the data, and `reply.ts` is
-what puts it there so that no tool can forget it. One did: the read tools had
-no warning at first, and an assistant duly reported the sandbox's invented
-credit as the customer's real balance.
-
-Credit is reported in `واحد`. The service names no currency, so an assistant
-asked about the balance invents one unless the answer carries the unit.
-
-Ids are always strings, in and out. Fifteen-digit ids survive a `double`
-today, but an id that does not is refused rather than sent with a digit
-changed.
-
-A failed call returns `isError`. The service answers `200` to everything,
-including a wrong key, so `Success` is the only signal that means anything.
-
-## Secrets
-
-The key comes from `PAYAM_RESAN_API_KEY` in the environment and is never a tool
-argument, so an assistant has no way to ask for it in a conversation. No key,
-no real phone number and no customer name belongs in a file here. Example
-numbers are `9121112222` upward and the example key is `123456-XXXXXXXXXXXXXXX`.
-
-## Rule seven: a sending tool may not skip a brake
-
-`src/sending.ts` holds what all six sending tools need: the sender field, the
-trace id, the budget reservation and the dry-run report. It exists for one
-reason — so that no tool can quietly omit a step. That lesson was paid for
-once already by the sandbox warning: when the warning was left to individual
-tools, the read-only ones were forgotten and a model reported the sandbox's
-invented credit as the account's real balance.
-
-So a new sending tool takes `dryRun`, calls `resolveSender`, mints a trace id
-where the API accepts one, and reserves budget before the network call, never
-after. `test/safety.test.ts` drives most of these across all six tools by
-name, so a tool that skips one fails there rather than in production.
-
-The cap accepts any non-negative integer, including values below the 99 a full
-call can carry. An earlier version enforced a floor of 99, reasoning that a
-server unable to complete one full call was useless. That reasoning came from
-an earlier per-minute design and does not hold for a budget: a cap of 30 means
-"no more than 30 messages in total", and refusing a 99-recipient call under it
-is the feature working. The floor also took down the read-only tools, which
-send nothing and have no business failing over a send cap. Do not reintroduce
-it.
-
-Budget is refunded only when the service answered with an error code, meaning
-the request arrived and was rejected. A network failure or timeout is not a
-refund: the service may have registered the send and lost the reply, and
-undercounting spend is worse than overcounting it.
-
-## Rule eight: the text and the structured data are one payload
-
-Every tool declares an `outputSchema` in `src/output.ts`, and `reply.ts` builds
-the text block and `structuredContent` from the same object. Never assemble them
-separately. `structuredContent` is the source of truth; the text is a readable
-view of it, and a field present in only one of them is a bug.
-
-The SDK validates `structuredContent` against the declared schema, so a drift
-becomes a failing tool call rather than a silent inconsistency. That is not
-theoretical: it is how the `Send` tool's dry run was caught returning recipients
-as an array of strings while the other five returned an array of objects.
-
-Failures are the exception, deliberately. An `isError` result carries text only,
-because the protocol exempts error results from output-schema validation and the
-error shape is not the success shape. A model reads a failure as guidance, not
-as data to chain.
-
-## Rule nine: every tool carries a schema snapshot and a response snapshot
-
-`test/__toolsnaps__/` holds the full declared schema of each of the eleven
-tools. Change a description, add a parameter, touch an annotation, and the
-snapshot turns into a reviewable diff instead of a silent change nobody sees
-until a model picks the wrong tool. Re-record deliberately:
+## Checks
 
 ```bash
-npm run test:update
+npm ci
+npm run typecheck
+npm test
+npm pack --dry-run
 ```
 
-Then read the diff. A snapshot you regenerate without reading is worse than no
-snapshot, because it looks like review happened.
+Tests replace fetch only, not our modules. They cover every V4 operation against
+vendored response examples, approval/cancellation paths, budget/recovery, read-only
+registration, all public schema snapshots and a real built stdio process.
+To deliberately update schemas, run npm run test:update and review each changed
+snapshot. Tests do not establish live service behavior.
 
-Response snapshots live inline in `test/responses.test.ts`. They are read as
-product output: this is literally what the model sees. Only `fetch` is
-replaced; every other line is the real code path, including input validation,
-number normalisation and envelope unwrapping. Never mock our own modules.
-
-`test/stdio.test.ts` is the one test that spawns the built server as a real
-process. It is the only thing that catches a stray `console.log` — in our code
-or in a dependency — corrupting the protocol stream. If you are ever tempted
-to skip a test run, do not skip this one.
-
-## Before every commit
-
-```bash
-npm run typecheck # src, tests and the vitest config
-npm test          # builds first, then runs all five files
-```
-
-`npm test` runs `npm run build` beforehand, because the stdio test executes
-`dist/index.js`. CI additionally fails if the committed `dist/` differs from a
-fresh build.
-
-```bash
-npm run build     # runs the drift check, then tsc
-```
-
-`dist/` is committed. Installing from GitHub with `npx github:...` runs the
-built files directly, so a commit whose `dist/` does not match `src/` ships
-broken.
-
-Test against `V3SandBox` first. It answers like production but sends nothing,
-and it is a simulator: fixed credit, invented sender lines, and every id
-reported as delivered. Anything about account behaviour has to be confirmed on
-production, one message at a time.
-
-## Git
-
-Semantic messages, `type(scope): subject`, with no explanatory body and no
-attribution trailer. Commits here are authored as Payam Resan.
+The build cleans dist before compiling so removed V3 files cannot ship. dist is
+committed for direct GitHub installation. CI checks freshness on Node 22 and 24.
+No live sending, phonebook changes, campaign creation/finalization, publication,
+commit or push is part of an ordinary test run.

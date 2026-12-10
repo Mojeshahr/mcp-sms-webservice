@@ -1,0 +1,1412 @@
+# پاسخ‌های HTTP هر عملیات نسخه ۴؛ مستقل از کدهای خطای API و وضعیت پیام.
+
+version: 4
+sources:
+  api: https://www.payam-resan.com/uapi/v4/swagger.json
+  captured: '2026-11-29'
+  sha256: 14d83cae21d629e28acfb646ee0cea5190fa59109545e8b71df2a1f0c497e134
+  verification: published-swagger-only
+schema_document: ../openapi.yaml
+guidance:
+  - کد HTTP از کد خطای API و وضعیت تحویل جداست؛ دریافت 200 به‌تنهایی نشانه موفقیت نیست.
+  - پاسخ default کد عددی HTTP نیست و خطاهای دیگری را پوشش می‌دهد.
+  - ارجاع‌های اسکیما نسبت به سند مشخص‌شده در schema_document هستند.
+  - در پاسخ HTTP 429 زمان تلاش بعدی را از هدر پاسخ بخوانید؛ کد خطای API شماره 20 در نسخه ۴ مربوط
+    به سهمیه ارسال OTP است، نه محدودیت نرخ درخواست.
+operations:
+  - method: POST
+    path: /Send
+    operation_id: V4_SendSingle
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfSendResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /SendBulk
+    operation_id: V4_SendBulk
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfSendResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /SendMultiple
+    operation_id: V4_SendMultiple
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfSendResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /SendOtp
+    operation_id: V4_SendOtp
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfOtpResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                      sender: 3000123456
+                      finalText: 'کد تأیید شما: 123456'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /SendVoiceOtp
+    operation_id: V4_SendVoiceOtp
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfOtpResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                      sender: 3000123456
+                      finalText: 'کد تأیید شما: 123456'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /SendTokenMulti
+    operation_id: V4_SendTokenMulti
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfOtpResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                      sender: 3000123456
+                      finalText: 'کد تأیید شما: 123456'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: GET
+    path: /SendTokenSingle
+    operation_id: V4_SendTokenSingleByQuery
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfOtpResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                      sender: 3000123456
+                      finalText: 'کد تأیید شما: 123456'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /SendTokenSingle
+    operation_id: V4_SendTokenSingle
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfOtpResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                      sender: 3000123456
+                      finalText: 'کد تأیید شما: 123456'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: GET
+    path: /SendTokenSingleConcatParam
+    operation_id: V4_SendTokenSingleConcatByQuery
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfOtpResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                      sender: 3000123456
+                      finalText: 'کد تأیید شما: 123456'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /SendTokenSingleConcatParam
+    operation_id: V4_SendTokenSingleConcat
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfOtpResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      parts: 1
+                      credit: 1000
+                      sender: 3000123456
+                      finalText: 'کد تأیید شما: 123456'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /GetToken
+    operation_id: V4_GetToken
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfTokenListItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - key: YOUR_APPROVED_TEMPLATE
+                      textTemplate: 'کد تأیید شما: {1}'
+                      status: 2
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /StatusById
+    operation_id: V4_StatusById
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfStatusResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      statusCode: 4
+                      rejectionReason: null
+                      status: تحویل به گوشی
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /StatusByUserTraceId
+    operation_id: V4_StatusByUserTraceId
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfStatusResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '516000000000000001'
+                      userTraceId: '10001'
+                      statusCode: 4
+                      rejectionReason: null
+                      status: تحویل به گوشی
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /GetAccountInfo
+    operation_id: V4_GetAccountInfo
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfAccountDetail'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    credit: 1000000
+                    availableSenders:
+                      - 3000123456
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /GetInbox
+    operation_id: V4_GetInbox
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfInboxResponseItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '535000000000000001'
+                      text: پاسخ نمونه
+                      from: 989120000001
+                      to: 3000123456
+                      time: '2026-01-01 10:30:00'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /phonebook/groups
+    operation_id: V4_PhonebookGroups
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfListOfPhonebookGroupItem'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    - id: '510000000000000001'
+                      name: دفترچه نمونه
+                      contactCount: 1
+                      note: null
+                      iconKey: null
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /phonebook/group
+    operation_id: V4_CreatePhonebookGroup
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfCreatePhonebookGroupResult'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    groupId: '510000000000000001'
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /phonebook/group-with-contacts
+    operation_id: V4_CreatePhonebookGroupWithContacts
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfCreatePhonebookGroupWithContactsResult'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    groupId: '510000000000000001'
+                    totalRows: 1
+                    inserted: 1
+                    errors: []
+                    message: null
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /phonebook/contacts
+    operation_id: V4_UpsertPhonebookContacts
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfUpsertPhonebookContactsResult'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    groupId: '510000000000000001'
+                    errors: []
+                    message: null
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /phonebook/contacts/remove
+    operation_id: V4_RemovePhonebookContacts
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfRemovePhonebookContactsResult'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    groupId: '510000000000000001'
+                    removed: 1
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /campaign/draft
+    operation_id: V4Campaign_CreateDraft
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfApiCampaignDraftResponse'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    campaignId: '520000000000000001'
+                    totalRecipients: 1
+                    excludedCount: 0
+                    requiredCredit: 1000
+                    currentCredit: 1000000
+                    canAfford: true
+                    readyToSubmit: true
+                    issues: []
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /campaign/draft/finalize
+    operation_id: V4Campaign_FinalizeDraft
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfApiCampaignSubmitResponse'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    campaignId: '520000000000000001'
+                    status: 1
+                    statusTitle: زمان‌بندی شده
+                    scheduledAt: null
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /campaign/submit
+    operation_id: V4Campaign_Submit
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfApiCampaignSubmitResponse'
+            examples:
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    campaignId: '520000000000000001'
+                    status: 1
+                    statusTitle: زمان‌بندی شده
+                    scheduledAt: null
+                  moreInfo: null
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              insufficient-credit:
+                summary: اعتبار ناکافی
+                value:
+                  success: false
+                  errorCode: 19
+                  error: اعتبار حساب کافی نیست
+                  result: null
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /campaign/get
+    operation_id: V4Campaign_Get
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfApiCampaignInfoResponse'
+            examples:
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    campaignId: '520000000000000001'
+                    title: کمپین نمونه
+                    note: null
+                    sender: 3000123456
+                    text: پیام نمونه
+                    createdAt: '2026-01-01T10:00:00'
+                    scheduledAt: null
+                    status: 5
+                    statusTitle: پایان‌یافته
+                    recipientsSeeded: true
+                    total: 1
+                    processed: 1
+                    percent: 100
+                    reducedCredit: 1000
+                    statusCounts:
+                      - status: 152
+                        title: تحویل شد
+                        count: 1
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /campaign/search
+    operation_id: V4Campaign_Search
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfApiPagedResponseOfApiCampaignInfoResponse'
+            examples:
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    page: 1
+                    totalPages: 1
+                    totalCount: 1
+                    items:
+                      - campaignId: '520000000000000001'
+                        title: کمپین نمونه
+                        note: null
+                        sender: 3000123456
+                        text: پیام نمونه
+                        createdAt: '2026-01-01T10:00:00'
+                        scheduledAt: null
+                        status: 5
+                        statusTitle: پایان‌یافته
+                        recipientsSeeded: true
+                        total: 1
+                        processed: 1
+                        percent: 100
+                        reducedCredit: 1000
+                        statusCounts:
+                          - status: 152
+                            title: تحویل شد
+                            count: 1
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}
+  - method: POST
+    path: /campaign/recipients
+    operation_id: V4Campaign_Recipients
+    responses:
+      '200':
+        description: 'ابتدا success را بررسی کنید: نتیجه در result و خطا در errorCode و error است.'
+        headers: {}
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiResponseOfApiPagedResponseOfApiCampaignRecipientItem'
+            examples:
+              invalid-key:
+                summary: کلید نامعتبر
+                value:
+                  success: false
+                  errorCode: 1
+                  error: ApiKey نادرست است
+                  result: null
+                  moreInfo: null
+              invalid-input:
+                summary: ورودی نامعتبر
+                value:
+                  success: false
+                  errorCode: 9
+                  error: مقادیر ورودی نادرست است
+                  result: null
+                  moreInfo: null
+              success:
+                summary: پاسخ موفق
+                value:
+                  success: true
+                  errorCode: null
+                  error: null
+                  result:
+                    page: 1
+                    totalPages: 1
+                    totalCount: 1
+                    items:
+                      - mobile: 989120000001
+                        status: 152
+                        statusTitle: تحویل شد
+                        reducedCredit: 1000
+                        sentAt: '2026-01-01T10:30:00'
+                  moreInfo: null
+      '429':
+        description: تعداد درخواست بیش از حد مجاز است؛ زمان تلاش بعدی را از هدر پاسخ بخوانید.
+        headers: {}
+        content: {}
+      default:
+        description: خطای ارتباط یا سرور؛ قالب پاسخ ممکن است با پاسخ معمول وب‌سرویس تفاوت داشته باشد.
+        headers: {}
+        content: {}

@@ -1,0 +1,245 @@
+{
+  "name": "CreatePhonebookGroupWithContacts",
+  "title": "ساخت گروه دفترچه تلفن همراه با مخاطبان.",
+  "description": "برای ساخت گروه و افزودن مخاطبان در یک درخواست. شماره نامعتبر باعث رد کل درخواست می‌شود. نتیجه شامل شناسه گروه، تعداد ردیف‌ها، تعداد درج‌شده و خطاهاست؛ شماره‌های تکراری فقط یک بار ذخیره می‌شوند.\n\nمجوز لازم برای کلید: `Phonebook`.\n\nگروه و مخاطبان را می‌سازد. شماره نامعتبر می‌تواند کل درخواست را رد کند. inserted و errors را بخوانید.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "نام نمایشی گروه دفترچه تلفن."
+      },
+      "note": {
+        "description": "یادداشت اختیاری.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "iconKey": {
+        "description": "کلید آیکن گروه؛ اختیاری.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contacts": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "mobile": {
+              "type": "string",
+              "minLength": 1,
+              "description": "شماره موبایل الزامی است؛ مانند 9123456789 یا 989123456789."
+            },
+            "firstName": {
+              "description": "نام مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lastName": {
+              "description": "نام خانوادگی مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "description": "ایمیل مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nickName": {
+              "description": "نام مستعار مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "companyName": {
+              "description": "نام شرکت؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nationalCode": {
+              "description": "کد ملی مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "mobile"
+          ],
+          "additionalProperties": false
+        },
+        "description": "مخاطبان برای افزودن یا ویرایش در گروه."
+      },
+      "dryRun": {
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name",
+      "contacts"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "groupId": {
+                "type": "string",
+                "description": "شناسه گروه دفترچه تلفن همین حساب."
+              },
+              "totalRows": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "تعداد ردیف‌های دریافتی."
+              },
+              "inserted": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "تعداد ردیف‌های ذخیره‌شده؛ شماره‌های تکراری فقط یک بار ذخیره می‌شوند."
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "string",
+                      "description": "شناسه ردیف دارای خطا."
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "خطاهای اعتبارسنجی این ردیف."
+                    }
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "message": {
+                "description": "توضیح تکمیلی نتیجه؛ اختیاری.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": {},
+            "description": "نتیجه ساخت گروه همراه با مخاطبان."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

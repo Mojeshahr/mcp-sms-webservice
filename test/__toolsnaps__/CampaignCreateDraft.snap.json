@@ -1,0 +1,227 @@
+{
+  "name": "CampaignCreateDraft",
+  "title": "ساخت پیش‌نویس و نمایش هزینه؛ تا نهایی‌سازی چیزی ارسال نمی‌شود.",
+  "description": "برای ساخت پیش‌نویس و دیدن تعداد گیرندگان و برآورد هزینه پیش از نهایی‌سازی. در این مرحله چیزی ارسال نمی‌شود. پاسخ، شناسه کمپین، هزینه لازم، اعتبار فعلی و موارد قابل بررسی را برمی‌گرداند.\n\nمجوز لازم برای کلید: `SendCampaign`.\n\nآماده‌سازی مجاز در حالت فقط‌خواندنی. پیش‌نویس واقعی حساب می‌سازد، اما ارسال یا کسر هزینه ندارد. canAfford، readyToSubmit، issues، totalRecipients و requiredCredit را به کاربر نشان دهید. dryRun برعکس این مرحله هیچ تماس شبکه‌ای ندارد.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "note": {
+        "description": "یادداشت شخصی گزارش؛ برای گیرنده ارسال نمی‌شود.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sender": {
+        "type": "string",
+        "minLength": 1,
+        "description": "شماره خط فرستنده؛ خطوط مجاز را از اطلاعات حساب بگیرید."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "متن پیام."
+      },
+      "sendTime": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "زمان ارسال به وقت ایران؛ null یعنی ارسال فوری. زمان محلی تهران با مبنای UTC+03:30، بدون پسوند منطقه زمانی؛ قالب YYYY-MM-DDTHH:mm:ss با بخش اعشاری اختیاری ثانیه است."
+      },
+      "recipients": {
+        "anyOf": [
+          {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "شماره موبایل گیرندگان؛ شماره‌ها، گروه‌های دفترچه تلفن یا هر دو را وارد کنید."
+      },
+      "phoneBookGroupIds": {
+        "anyOf": [
+          {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "شناسه گروه‌های دفترچه تلفن؛ شماره‌ها، گروه‌ها یا هر دو را وارد کنید."
+      },
+      "dryRun": {
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "title",
+      "sender",
+      "text"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "campaignId": {
+                "type": "string",
+                "description": "شناسه دریافتی از ایجاد پیش‌نویس یا ثبت کمپین."
+              },
+              "totalRecipients": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "تعداد گیرندگان کمپین در پیش‌نمایش."
+              },
+              "excludedCount": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "تعداد شماره‌های حذف‌شده، مانند شماره تکراری، مسدود یا لغو دریافت."
+              },
+              "requiredCredit": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "اعتبار لازم برای نهایی‌سازی کمپین، به ریال."
+              },
+              "currentCredit": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "اعتبار فعلی حساب، به ریال."
+              },
+              "canAfford": {
+                "type": "boolean",
+                "description": "کافی بودن اعتبار برای هزینه برآوردشده کمپین."
+              },
+              "readyToSubmit": {
+                "type": "boolean",
+                "description": "اگر `issues` خالی نباشد، تا رفع موارد امکان نهایی‌سازی وجود ندارد."
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "مواردی که باید پیش از نهایی‌سازی رفع شوند."
+              }
+            },
+            "additionalProperties": {},
+            "description": "پیش‌نمایش هزینه کمپین پیش از نهایی‌سازی؛ مبالغ به ریال است."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

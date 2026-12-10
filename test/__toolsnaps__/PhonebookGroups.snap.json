@@ -1,0 +1,149 @@
+{
+  "name": "PhonebookGroups",
+  "title": "فهرست گروه‌های دفترچه تلفن حساب.",
+  "description": "برای گرفتن فهرست گروه‌های دفترچه تلفن حساب، همراه شناسه و نام گروه و اطلاعات تعریف‌شده برای هر گروه.\n\nمجوز لازم برای کلید: `Phonebook`.\n\nشناسه، نام و شمار مخاطبان گروه‌ها؛ این متد فهرست مخاطبان را نمی‌دهد و API متد خواندن مخاطبان ندارد.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "شناسه رکورد؛ در JSON به‌صورت رشته عددی است."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "نام نمایشی گروه دفترچه تلفن."
+                },
+                "contactCount": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "تعداد مخاطبان گروه، در صورت موجود بودن."
+                },
+                "note": {
+                  "description": "یادداشت اختیاری.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "iconKey": {
+                  "description": "کلید آیکن گروه؛ اختیاری.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": {},
+              "description": "اطلاعات گروه دفترچه تلفن."
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "نتیجه درخواست؛ در صورت خطا null است."
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

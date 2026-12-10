@@ -1,0 +1,237 @@
+{
+  "name": "CampaignSubmit",
+  "title": "ساخت و نهایی‌سازی کمپین در یک درخواست.",
+  "description": "برای ساخت و نهایی‌سازی کمپین در یک درخواست. برخلاف نهایی‌سازی پیش‌نویس موجود، خطای این عملیات پیش‌نویس ساخته‌شده را حذف می‌کند.\n\nمجوز لازم برای کلید: `SendCampaign`.\n\nساخت و نهایی‌سازی یک‌مرحله‌ای هزینه‌دار. ابتدا CampaignCreateDraft با همین محتوا و گیرندگان؛ previewId آن را بدهید. پس از فرم تأیید کاربر متد submit اجرا می‌شود. پیش‌نویس برآورد جداگانه باقی می‌ماند. خطای submit پیش‌نویس داخلی خودش را حذف می‌کند.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "note": {
+        "description": "یادداشت شخصی گزارش؛ برای گیرنده ارسال نمی‌شود.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sender": {
+        "type": "string",
+        "minLength": 1,
+        "description": "شماره خط فرستنده؛ خطوط مجاز را از اطلاعات حساب بگیرید."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "متن پیام."
+      },
+      "sendTime": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "زمان ارسال به وقت ایران؛ null یعنی ارسال فوری. زمان محلی تهران با مبنای UTC+03:30، بدون پسوند منطقه زمانی؛ قالب YYYY-MM-DDTHH:mm:ss با بخش اعشاری اختیاری ثانیه است."
+      },
+      "recipients": {
+        "anyOf": [
+          {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "شماره موبایل گیرندگان؛ شماره‌ها، گروه‌های دفترچه تلفن یا هر دو را وارد کنید."
+      },
+      "phoneBookGroupIds": {
+        "anyOf": [
+          {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "شناسه گروه‌های دفترچه تلفن؛ شماره‌ها، گروه‌ها یا هر دو را وارد کنید."
+      },
+      "dryRun": {
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
+        "type": "boolean"
+      },
+      "previewId": {
+        "description": "campaignId پیش‌نویس برآورد ساخته‌شده با همین ورودی در این نشست، پیش از تأیید کاربر.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "title",
+      "sender",
+      "text"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "campaignId": {
+                "type": "string",
+                "description": "شناسه دریافتی از ایجاد پیش‌نویس یا ثبت کمپین."
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 0
+                  },
+                  {
+                    "type": "number",
+                    "const": 1
+                  },
+                  {
+                    "type": "number",
+                    "const": 2
+                  },
+                  {
+                    "type": "number",
+                    "const": 3
+                  },
+                  {
+                    "type": "number",
+                    "const": 4
+                  },
+                  {
+                    "type": "number",
+                    "const": 5
+                  }
+                ],
+                "description": "مرحله فعلی ارسال کمپین. جدول کدها در `codes/campaign-status.yaml`."
+              },
+              "statusTitle": {
+                "type": "string",
+                "description": "عنوان قابل خواندن وضعیت."
+              },
+              "scheduledAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "زمان ارسال به وقت ایران؛ برای ارسال بدون زمان‌بندی null است. زمان محلی تهران با مبنای UTC+03:30، بدون پسوند منطقه زمانی؛ قالب YYYY-MM-DDTHH:mm:ss با بخش اعشاری اختیاری ثانیه است."
+              }
+            },
+            "additionalProperties": {},
+            "description": "نتیجه ثبت کمپین یا نهایی‌سازی پیش‌نویس."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

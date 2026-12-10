@@ -1,0 +1,220 @@
+{
+  "name": "UpsertPhonebookContacts",
+  "title": "افزودن یا ویرایش مخاطبان گروه.",
+  "description": "برای افزودن یا ویرایش مخاطبان یک گروه. اطلاعات شماره‌های موجود با مقدارهای جدید جایگزین می‌شود. خطاهای هر ردیف در `errors` برمی‌گردند؛ آرایه خالی یعنی همه ردیف‌ها پذیرفته شده‌اند.\n\nمجوز لازم برای کلید: `Phonebook`.\n\nاز جدول کاربر مخاطبان بسازید؛ هر mobile هویت مخاطب است و اطلاعات قبلی آن با مقادیر جدید جایگزین می‌شود. success به معنی نبود خطای ردیفی نیست؛ errors را بخوانید.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "groupId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "شناسه گروه دفترچه تلفن همین حساب."
+      },
+      "contacts": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "mobile": {
+              "type": "string",
+              "minLength": 1,
+              "description": "شماره موبایل الزامی است؛ مانند 9123456789 یا 989123456789."
+            },
+            "firstName": {
+              "description": "نام مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lastName": {
+              "description": "نام خانوادگی مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "description": "ایمیل مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nickName": {
+              "description": "نام مستعار مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "companyName": {
+              "description": "نام شرکت؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nationalCode": {
+              "description": "کد ملی مخاطب؛ اختیاری.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "mobile"
+          ],
+          "additionalProperties": false
+        },
+        "description": "مخاطبان برای افزودن یا ویرایش در گروه."
+      },
+      "dryRun": {
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "groupId",
+      "contacts"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "groupId": {
+                "type": "string",
+                "description": "شناسه گروه دفترچه تلفن همین حساب."
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "string",
+                      "description": "شناسه ردیف دارای خطا."
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "خطاهای اعتبارسنجی این ردیف."
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "ردیف‌های دارای خطا؛ فهرست خالی یعنی همه ردیف‌ها پذیرفته شده‌اند."
+              },
+              "message": {
+                "description": "توضیح تکمیلی نتیجه؛ اختیاری.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": {},
+            "description": "نتیجه افزودن یا ویرایش گروهی مخاطبان."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}

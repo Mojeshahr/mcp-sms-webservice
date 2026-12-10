@@ -1,0 +1,42 @@
+# وضعیت قالب‌های نسخه ۴؛ مقدار status در پاسخ GetToken.
+
+version: 4
+sources:
+  api: https://www.payam-resan.com/uapi/v4/swagger.json
+  captured: '2026-11-29'
+  sha256: 14d83cae21d629e28acfb646ee0cea5190fa59109545e8b71df2a1f0c497e134
+  verification: published-swagger-only
+schema: TokenListItemStatus
+codes:
+  - code: 1
+    name: Pending
+    fa: در انتظار تأیید
+    sendable: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+    description: در انتظار تأیید
+  - code: 2
+    name: Approved
+    fa: تأییدشده
+    sendable: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+    description: تأییدشده
+  - code: 3
+    name: Rejected
+    fa: ردشده
+    sendable: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+    description: ردشده
+  - code: 4
+    name: RejectedPermanently
+    fa: رد قطعی
+    sendable: null
+    in_api: true
+    confirmed: false
+    note: کد و شرح از Swagger رسمی نسخه ۴ استخراج شده‌اند.
+    description: رد قطعی

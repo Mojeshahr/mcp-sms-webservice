@@ -1,183 +1,75 @@
-// تماس با وب‌سرویس پیامکی: انتخاب سرور، فرستادن درخواست، و باز کردن پاکت پاسخ.
-//
-// سه چیز اینجا حل می‌شود که اگر حل نشوند در تک‌تک ابزارها تکرار می‌شدند:
-// انتخاب سرور آزمایشی به‌عنوان پیش‌فرض، خواندن Success به‌جای کد وضعیت HTTP،
-// و تبدیل عدد خطا به متنی که مدل بتواند بر اساسش تصمیم بگیرد.
-
-import { describeError, type ErrorCode } from "./codes.js";
-import { version } from "./version.js";
-
-export const servers = {
-  sandbox: "https://api.sms-webservice.com/api/V3SandBox",
-  production: "https://api.sms-webservice.com/api/V3",
-} as const;
-
-export type ServerName = keyof typeof servers;
-
-export const serverLabel: Record<ServerName, string> = {
-  sandbox: "آزمایشی",
-  production: "عملیاتی",
-};
-
-// پیش‌فرض سندباکس است و عوض کردنش باید عمدی باشد. هر مقدار دیگری، از جمله
-// غلط املایی، سندباکس می‌ماند؛ اشتباه تایپی نباید پیامک واقعی بفرستد.
-export function chosenServer(): ServerName {
-  return process.env["PAYAM_RESAN_ENV"]?.trim().toLowerCase() === "production"
-    ? "production"
-    : "sandbox";
-}
-
+import { version } from './version.js';
 export class ConfigurationError extends Error {}
-
-function apiKey(): string {
-  const key = process.env["PAYAM_RESAN_API_KEY"]?.trim();
-  if (!key) {
-    throw new ConfigurationError(
-      "متغیر محیطی PAYAM_RESAN_API_KEY تنظیم نشده است. کلید را از پنل کاربری " +
-        "پیام رسان بگیرید و در تنظیمات کلاینت MCP بگذارید، نه در متن گفتگو.",
-    );
-  }
+export const servers = {
+  sandbox: 'https://www.payam-resan.com/uapi/v4/sandbox',
+  production: 'https://www.payam-resan.com/uapi/v4',
+} as const;
+export type ServerName = keyof typeof servers;
+export const serverLabel = { sandbox: 'آزمایشی', production: 'عملیاتی' };
+export function chosenServer(): ServerName {
+  return process.env['PAYAM_RESAN_ENV'] === 'production' ? 'production' : 'sandbox';
+}
+export function apiKey(): string {
+  const key = process.env['PAYAM_RESAN_API_KEY']?.trim();
+  if (!key) throw new ConfigurationError('PAYAM_RESAN_API_KEY را در تنظیمات کلاینت قرار دهید، نه در گفتگو.');
   return key;
 }
-
-export interface Ok<T> {
-  readonly ok: true;
-  readonly server: ServerName;
-  readonly result: T;
-}
-
-export interface Failed {
-  readonly ok: false;
-  readonly server: ServerName;
-  readonly code: number | null;
-  readonly message: string;
-  readonly detail: ErrorCode | null;
-}
-
-export type Answer<T> = Ok<T> | Failed;
-
-// JSON.parse هر عدد را double می‌کند و شناسه‌های سرویس int64 هستند. عددهای
-// صحیح شانزده‌رقم به بالا پیش از تجزیه به رشته تبدیل می‌شوند تا رقم آخرشان
-// گم نشود. کوتاه‌ترها زیر سقف دقت جاوااسکریپت‌اند و دست‌نخورده می‌مانند.
-function quoteLongIntegers(text: string): string {
-  return text.replace(/([:[,]\s*)(\d{16,})(?=\s*[,\]}])/g, '$1"$2"');
-}
-
-interface Envelope {
-  Success?: boolean;
-  ErrorCode?: number | null;
-  Error?: string | null;
-  Result?: unknown;
-  // مسیر ناموجود پاکت ندارد و فقط همین را برمی‌گرداند.
-  Message?: string;
-}
-
-export async function call<T>(
-  method: string,
-  body: Record<string, unknown> = {},
-  options: { on?: ServerName; verb?: "GET" | "POST" } = {},
-): Promise<Answer<T>> {
-  const server = options.on ?? chosenServer();
-  const verb = options.verb ?? "POST";
-
-  // پیش از بلوک شبکه خوانده می‌شود. اگر داخلش بماند، نبودن کلید به‌عنوان
-  // شکست اتصال گزارش می‌شود و کاربر دنبال مشکل شبکه می‌گردد.
+export type Answer = {
+  ok: boolean; server: ServerName; result: unknown; code: number | null;
+  message: string | null; moreInfo: string | null; httpStatus: number | null;
+  retryAfter: string | null; uncertain: boolean;
+};
+export async function call(path: string, body: Record<string, unknown> = {},
+  verb: 'GET' | 'POST' = 'POST', signal?: AbortSignal): Promise<Answer> {
+  const server = chosenServer();
+  if (server === 'sandbox' && path === 'SendMultiple') {
+    throw new ConfigurationError('SendMultiple در سندباکس نسخه ۴ ارائه نمی‌شود. به production تغییر خودکار داده نمی‌شود. dryRun قابل استفاده است.');
+  }
   const key = apiKey();
-
-  let url = `${servers[server]}/${method}`;
-
-  // در متدهای GET کلید و پارامترها داخل نشانی می‌نشینند. URLSearchParams
-  // دقیقاً یک بار رمزگذاری می‌کند؛ اگر متن پیش از این هم رمزگذاری شود،
-  // پیامک با نویسه‌های %D8 روی گوشی گیرنده ظاهر می‌شود.
-  if (verb === "GET") {
+  let url = `${servers[server]}/${path}`;
+  if (verb === 'GET') {
     const query = new URLSearchParams({ ApiKey: key });
     for (const [name, value] of Object.entries(body)) {
-      if (value !== undefined && value !== null) {
-        query.set(name, String(value));
-      }
+      if (value !== undefined && value !== null) query.set(name, String(value));
     }
-    url = `${url}?${query.toString()}`;
+    url += `?${query}`;
   }
-
-  let answer: Response;
+  const base: Answer = { ok: false, server, result: null, code: null, message: null,
+    moreInfo: null, httpStatus: null, retryAfter: null, uncertain: true };
   try {
-    answer = await fetch(url, {
+    const response = await fetch(url, {
       method: verb,
-      headers: {
-        // خط شناسایی، تا در لاگ سرویس معلوم باشد ترافیک از کجا می‌آید.
-        "user-agent": `payam-resan-mcp/${version}`,
-        ...(verb === "POST" ? { "content-type": "application/json" } : {}),
-      },
-      ...(verb === "POST"
-        ? { body: JSON.stringify({ ApiKey: key, ...body }) }
-        : {}),
-      signal: AbortSignal.timeout(30_000),
+      headers: { 'user-agent': `payam-resan-mcp/${version}`, 'source-app': 'payam-resan-mcp',
+        ...(verb === 'POST' ? { 'content-type': 'application/json' } : {}) },
+      ...(verb === 'POST' ? { body: JSON.stringify({ ...body, apiKey: key }) } : {}),
+      signal: AbortSignal.any([AbortSignal.timeout(30_000), ...(signal ? [signal] : [])]),
     });
-  } catch (reason) {
-    const why = reason instanceof Error ? reason.message : String(reason);
-    return {
-      ok: false,
-      server,
-      code: null,
-      message: `درخواست به ${method} به سرانجام نرسید: ${why}`,
-      detail: null,
-    };
-  }
-
-  const raw = await answer.text();
-
-  let parsed: Envelope;
-  try {
-    parsed = JSON.parse(quoteLongIntegers(raw)) as Envelope;
+    base.httpStatus = response.status;
+    base.retryAfter = response.headers.get('retry-after');
+    // Body-reading failures/timeouts belong to the same uncertainty boundary.
+    const raw: unknown = JSON.parse(await response.text());
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return { ...base, message: 'پاکت پاسخ نسخه ۴ معتبر نیست.' };
+    }
+    const envelope = raw as Record<string, unknown>;
+    if (!response.ok || typeof envelope['success'] !== 'boolean' ||
+        !['errorCode', 'error', 'moreInfo', 'result'].every(key => Object.hasOwn(envelope, key))) {
+      return { ...base, message: `پاسخ HTTP ${response.status} یا پاکت نسخه ۴ نامعتبر است.` };
+    }
+    if (envelope['success'] === true) {
+      if (envelope['errorCode'] !== null || envelope['error'] !== null ||
+          (envelope['moreInfo'] !== null && typeof envelope['moreInfo'] !== 'string')) {
+        return { ...base, message: 'پاکت موفق نسخه ۴ معتبر نیست.' };
+      }
+      return { ...base, ok: true, result: envelope['result'], uncertain: false };
+    }
+    const code = typeof envelope['errorCode'] === 'number' ? envelope['errorCode'] : null;
+    const rejected = code !== null && ((code >= 1 && code <= 6) || (code >= 8 && code <= 24));
+    return { ...base, code, uncertain: !rejected,
+      message: typeof envelope['error'] === 'string' ? envelope['error'] : 'درخواست ناموفق بود.',
+      moreInfo: typeof envelope['moreInfo'] === 'string' ? envelope['moreInfo'] : null };
   } catch {
-    return {
-      ok: false,
-      server,
-      code: null,
-      message: `پاسخ ${method} با کد ${answer.status} برگشت و JSON معتبر نبود.`,
-      detail: null,
-    };
+    // Fetch exceptions can contain GET URLs with credentials/OTP. Never echo them.
+    return { ...base, message: 'درخواست کامل نشد یا پاسخ JSON معتبر نبود. نتیجه ممکن است نامشخص باشد؛ خودکار تکرار نکنید.' };
   }
-
-  // قاعده «همیشه ۲۰۰» فقط برای متدهای موجود برقرار است. نشانی اشتباه ۴۰۴ با
-  // بدنه‌ای می‌دهد که فقط Message دارد، و کدی که مستقیم سراغ Success برود
-  // اینجا به‌جای پیام خوانا استثنا می‌خورد.
-  if (!answer.ok && parsed.Success === undefined) {
-    return {
-      ok: false,
-      server,
-      code: null,
-      message:
-        parsed.Message ??
-        `سرویس به ${method} کد ${answer.status} داد و پاکت پاسخ نداشت.`,
-      detail: null,
-    };
-  }
-
-  if (parsed.Success !== true) {
-    const code = parsed.ErrorCode ?? null;
-    const detail = code === null ? null : describeError(code);
-    return {
-      ok: false,
-      server,
-      code,
-      // متن خود سرویس مقدم است؛ اگر نبود، متن جدول کدها.
-      message: parsed.Error ?? detail?.fa ?? `${method} ناموفق بود.`,
-      detail,
-    };
-  }
-
-  return { ok: true, server, result: parsed.Result as T };
-}
-
-// شناسه‌های سرویس int64 هستند و مدل آنها را رشته می‌دهد. تبدیل باید رفت و
-// برگشتش یکی باشد، وگرنه عددی که فرستاده می‌شود همانی نیست که خواسته شده.
-export function toId(value: string): number {
-  const asNumber = Number(value);
-  if (!Number.isSafeInteger(asNumber) || String(asNumber) !== value) {
-    throw new ConfigurationError(
-      `شناسه ${value} در محدوده‌ای نیست که بدون تغییر رقم‌هایش قابل ارسال باشد.`,
-    );
-  }
-  return asNumber;
 }

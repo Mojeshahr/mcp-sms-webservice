@@ -1,126 +1,123 @@
 {
   "name": "SendMultiple",
-  "title": "ارسال متن‌های متفاوت به گیرندگان متفاوت",
-  "description": "هر گیرنده متن و خط فرستنده خودش را دارد. برای پیام‌های شخصی‌سازی‌شده\nکه با یک قالب ثابت پوشش داده نمی‌شوند.\n\nاگر متن همه گیرندگان یکی است، SendBulk را به کار ببرید؛ همان کار را با\nورودی کوچک‌تر انجام می‌دهد.\n\nاگر متن‌ها فقط در چند مقدار با هم فرق دارند و یک قالب تأییدشده برایشان\nهست، SendTokenMulti مناسب‌تر است.",
+  "title": "ارسال متن و خط فرستنده متفاوت برای هر گیرنده.",
+  "description": "برای ارسال متن و خط فرستنده متفاوت به گیرندگان متفاوت. هر درایه `recipients` شامل `sender`، `text`، `destination` و شناسه پیگیری خودش است. این متد فقط روی سرور عملیاتی ارائه می‌شود.\n\nمجوز لازم برای کلید: `Send`.\n\nمتن و خط مخصوص هر گیرنده. در سندباکس ارائه نمی‌شود؛ dryRun محلی کار می‌کند و هیچ fallback عملیاتی وجود ندارد.\n\nparts و credit پاسخ را حفظ کنید: هزینه به ریال، parts بخش پیامک یا پالس صوتی. پذیرش به معنی تحویل نیست. dryRun تأیید کاربر محسوب نمی‌شود.",
   "inputSchema": {
     "type": "object",
     "properties": {
       "recipients": {
         "minItems": 1,
-        "maxItems": 99,
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
-            "destination": {
+            "sender": {
               "type": "string",
               "minLength": 1,
-              "description": "شماره گیرنده."
+              "description": "شماره خط فرستنده؛ خطوط مجاز را از اطلاعات حساب بگیرید."
             },
             "text": {
               "type": "string",
               "minLength": 1,
-              "description": "متن اختصاصی همین گیرنده."
+              "description": "متن پیام."
             },
-            "sender": {
+            "destination": {
               "type": "string",
               "minLength": 1,
-              "description": "خط فرستنده برای همین گیرنده. فهرست را AccountInfo می‌دهد."
+              "description": "شماره موبایل گیرنده، فقط با رقم."
             },
             "userTraceId": {
-              "description": "شناسه پی‌گیری دلخواه شما، فقط رقم. اگر ندهید، سرور یکی می‌سازد.",
-              "type": "string",
-              "pattern": "^\\d+$"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "شناسه پیگیری عددی دلخواه شما؛ اختیاری و در پاسخ ارسال بازگردانده می‌شود."
             }
           },
           "required": [
-            "destination",
+            "sender",
             "text",
-            "sender"
-          ]
+            "destination"
+          ],
+          "additionalProperties": false
         },
-        "description": "حداکثر ۹۹ گیرنده، هر کدام با متن و خط فرستنده خودش."
+        "description": "گیرندگان پیام؛ دست‌کم یک گیرنده لازم است."
       },
       "dryRun": {
-        "description": "با true هیچ پیامکی نمی‌رود و هیچ اعتباری مصرف نمی‌شود؛ فقط نتیجه نرمال‌سازی و تعداد پیامک گزارش می‌شود.",
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
         "type": "boolean"
       }
     },
     "required": [
       "recipients"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#"
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
   },
   "outputSchema": {
     "type": "object",
     "properties": {
       "server": {
-        "type": "string",
-        "description": "«آزمایشی» یا «عملیاتی»."
+        "type": "string"
       },
       "warning": {
-        "description": "فقط روی سرور آزمایشی: همه مقادیر این پاسخ ساختگی‌اند.",
         "type": "string"
       },
-      "note": {
-        "description": "توضیح موردی همین فراخوان.",
-        "type": "string"
-      },
-      "dryRun": {
-        "description": "اگر true بود، هیچ چیزی فرستاده نشد و این فقط پیش‌نمایش است.",
-        "type": "boolean"
-      },
-      "normalized": {
-        "description": "فقط شماره‌هایی که واقعاً عوض شدند. اگر هیچ‌کدام، این فیلد نمی‌آید.",
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "given": {
-              "type": "string",
-              "description": "آنچه داده شد."
-            },
-            "sent": {
-              "type": "string",
-              "description": "آنچه واقعاً فرستاده شد."
+      "result": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "شناسه پیام در سامانه."
+                },
+                "userTraceId": {
+                  "description": "شناسه پیگیری شما؛ اگر وارد نشده باشد null است.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "parts": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "تعداد پارت‌های پیام هنگام ثبت ارسال."
+                },
+                "credit": {
+                  "type": "number",
+                  "description": "هزینه پیام هنگام ثبت ارسال، به ریال."
+                }
+              },
+              "additionalProperties": {},
+              "description": "اطلاعات یک پیام پذیرفته‌شده برای ارسال."
             }
           },
-          "required": [
-            "given",
-            "sent"
-          ],
-          "additionalProperties": false
-        }
+          {
+            "type": "null"
+          }
+        ],
+        "description": "نتیجه درخواست؛ در صورت خطا null است."
       },
-      "messages": {
-        "description": "تعداد پیامک این فراخوان. فقط در پیش‌نمایش می‌آید.",
-        "type": "number"
+      "dryRun": {
+        "type": "boolean"
       },
-      "textLength": {
-        "description": "طول متن، فقط در پیش‌نمایش.",
-        "type": "number"
-      },
-      "Sender": {
-        "description": "خط فرستنده پس از نرمال‌سازی.",
-        "type": "string"
-      },
-      "TemplateKey": {
-        "description": "کلید قالب، در ابزارهای قالب.",
-        "type": "string"
-      },
-      "Destination": {
-        "description": "گیرنده، در ابزارهای تک‌گیرنده.",
-        "type": "string"
-      },
-      "parameters": {
-        "description": "مقادیر جای‌گاه قالب، فقط در پیش‌نمایش.",
-        "type": "array",
-        "items": {
+      "preview": {
+        "type": "object",
+        "propertyNames": {
           "type": "string"
-        }
+        },
+        "additionalProperties": {}
       },
-      "recipients": {
-        "description": "گیرندگان پس از نرمال‌سازی. فقط در پیش‌نمایش.",
+      "normalized": {
         "type": "array",
         "items": {
           "type": "object",
@@ -130,73 +127,49 @@
           "additionalProperties": {}
         }
       },
-      "Result": {
-        "description": "نتیجه ارسال واقعی. در پیش‌نمایش نمی‌آید.",
+      "traceIds": {
         "type": "array",
         "items": {
           "type": "object",
-          "properties": {
-            "Id": {
-              "description": "شناسه سامانه، رشته چون int64 است. به StatusById بدهید.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "UserTraceId": {
-              "description": "شناسه پی‌گیری. به StatusByUserTraceId بدهید.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "Sender": {
-              "description": "خطی که پیامک از آن رفت.",
-              "type": "string"
-            },
-            "FinalText": {
-              "description": "متن نهایی پس از پر شدن قالب.",
-              "type": "string"
-            }
+          "propertyNames": {
+            "type": "string"
           },
-          "required": [
-            "Id",
-            "UserTraceId"
-          ],
-          "additionalProperties": false
+          "additionalProperties": {}
         }
-      },
-      "traceIdsMintedByServer": {
-        "description": "اگر آمد، شناسه‌های پی‌گیری را سرور ساخته است.",
-        "type": "string"
-      },
-      "note2": {
-        "description": "توضیح دوم، در ابزارهای قالب.",
-        "type": "string"
       },
       "budget": {
         "type": "object",
         "properties": {
           "sent": {
-            "type": "number",
-            "description": "پیامک مصرف‌شده تا اینجا."
+            "type": "number"
           },
           "remaining": {
-            "type": "number",
-            "description": "پیامکی که تا سقف مانده."
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
           }
         },
         "required": [
           "sent",
-          "remaining"
+          "remaining",
+          "unit"
         ],
-        "additionalProperties": false,
-        "description": "بودجه این نشست. با ری‌استارت کلاینت صفر می‌شود."
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
       }
     },
     "required": [
-      "server",
-      "budget"
+      "server"
     ],
     "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false

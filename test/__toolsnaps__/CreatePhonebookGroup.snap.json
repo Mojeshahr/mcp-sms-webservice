@@ -1,0 +1,141 @@
+{
+  "name": "CreatePhonebookGroup",
+  "title": "ساخت گروه دفترچه تلفن.",
+  "description": "برای ساخت یک گروه دفترچه تلفن با نام، یادداشت و کلید آیکن. نتیجه شامل `groupId` است که در متدهای مخاطبان همان گروه استفاده می‌شود.\n\nمجوز لازم برای کلید: `Phonebook`.\n\nگروه می‌سازد و groupId برمی‌گرداند. داده حساب را تغییر می‌دهد.\n\n",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "نام نمایشی گروه دفترچه تلفن."
+      },
+      "note": {
+        "description": "یادداشت اختیاری.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "iconKey": {
+        "description": "کلید آیکن گروه؛ اختیاری.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dryRun": {
+        "description": "با true فقط پیش‌نمایش محلی: بدون درخواست شبکه، تغییر داده، کسر هزینه یا رزرو بودجه.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "warning": {
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "groupId": {
+                "type": "string",
+                "description": "شناسه گروه دفترچه تلفن همین حساب."
+              }
+            },
+            "additionalProperties": {},
+            "description": "نتیجه ساخت گروه دفترچه تلفن."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dryRun": {
+        "type": "boolean"
+      },
+      "preview": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "normalized": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "traceIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "budget": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sent",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "creditUnit": {
+        "type": "string"
+      },
+      "count": {
+        "type": "number"
+      },
+      "codeInfo": {},
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "server"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "execution": {
+    "taskSupport": "forbidden"
+  }
+}
