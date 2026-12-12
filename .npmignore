@@ -13,6 +13,7 @@
 !/README.md
 !/README.en.md
 !/LICENSE
+!/server.json
 
 # Exclude local credentials, client configurations, and temporary files even
 # when they are placed inside an included directory.

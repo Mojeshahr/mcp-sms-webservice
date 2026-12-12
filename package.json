@@ -26,7 +26,8 @@
     "test:update": "vitest run -u",
     "pretest": "npm run build",
     "icon": "node tools/generate-icon.mjs",
-    "icon:check": "node tools/generate-icon.mjs --check"
+    "icon:check": "node tools/generate-icon.mjs --check",
+    "registry:check": "node tools/check-registry.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -53,5 +54,6 @@
   ],
   "bugs": {
     "url": "https://payam-resan.com/contact/"
-  }
+  },
+  "mcpName": "io.github.Mojeshahr/payam-resan"
 }

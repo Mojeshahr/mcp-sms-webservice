@@ -15,6 +15,13 @@ Claude Desktop و Cursor کلاینت‌هایی هستند که ابزارها�
 
 ## شروع سریع
 
+[نصب در VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522payam-resan%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522%2540payam-resan%252Fmcp%25400.3.0%2522%255D%252C%2522env%2522%253A%257B%2522PAYAM_RESAN_API_KEY%2522%253A%2522YOUR_PAYAM_RESAN_API_KEY%2522%252C%2522PAYAM_RESAN_ENV%2522%253A%2522sandbox%2522%257D%257D)
+
+پس از نصب Node.js نسخه ۲۲ یا بالاتر، لینک را باز کنید، تنظیمات سرور را بررسی
+کنید و پیش از اجرا، مقدار کلید API را در تنظیمات محلی جایگزین کنید. محیط انتخاب‌شده
+سندباکس است. برای راه‌اندازی Copilot و فعال‌سازی ابزارها،
+[مراحل نصب در VS Code](docs/installation.fa.md) را دنبال کنید.
+
 پیکربندی زیر را در فایل تنظیمات MCP کلاینت خود قرار دهید:
 
 ```json

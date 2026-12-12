@@ -31,6 +31,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Registry metadata matches npm
+        run: npm run registry:check
+
       # جدول کدها از روی spec ساخته می‌شود. اگر دستی عوض شده باشد، اینجا
       # معلوم می‌شود، نه وقتی مدل معنای یک کد خطا را اشتباه به کاربر گفت.
       - name: جدول کدها با spec یکی است

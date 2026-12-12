@@ -43,6 +43,7 @@ Don't invent a namespace or imply that an npm upload creates the listing.
 ```sh
 npm ci
 npm run typecheck
+npm run registry:check
 npm test
 npm pack --dry-run
 ```
@@ -51,7 +52,7 @@ npm pack --dry-run
 of stale compiled files. Confirm that `dist/` matches the reviewed sources.
 
 Review the package file list. It should include compiled modules, the vendored
-contract, public documentation, package metadata, and the license. Exclude local
+contract, public documentation, `server.json`, package metadata, and the license. Exclude local
 client configurations, `.npmrc`, `.env` files, API keys, and test recipient data.
 
 The root `.npmignore` excludes files by default and includes the approved package
@@ -139,3 +140,30 @@ For repeatable CI publication, configure
 for the approved repository and workflow. Set up and verify account permissions
 before enabling an automated release trigger. Keep publication separate from normal
 pull-request checks and from live SMS operations.
+
+## Publish the MCP Registry listing
+
+The registry identity is `io.github.Mojeshahr/payam-resan`. `server.json`,
+`package.json.mcpName`, and the published npm metadata must agree. Update both
+manifest versions alongside the npm version for future releases.
+
+1. Publish and verify the npm release first. The registry checks that the public
+   npm package claims this exact MCP name.
+2. Commit and push the approved release metadata and workflow to `main`.
+3. Open this repository's **Actions** tab and select **Publish MCP Registry listing**.
+4. Choose **Run workflow**, select `main`, and enter the published version, such as `0.3.0`.
+5. Confirm that the metadata, publisher validation, authentication, and publication
+   steps succeed. Check the listing in the
+   [official registry API](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Mojeshahr%2Fpayam-resan).
+
+The manual workflow uses GitHub Actions OIDC to prove repository ownership of the
+organization namespace. It downloads a pinned, SHA-256-verified publisher. It needs
+no npm token or SMS key, doesn't publish the npm package, and doesn't run on pushes.
+See the [official Actions publication guide](https://modelcontextprotocol.io/registry/github-actions).
+
+Registry publication and inclusion in a particular client's catalog are separate.
+Don't promise immediate VS Code catalog visibility. The **Install in VS Code**
+README link works independently of catalog discovery: it opens a configuration
+review with a placeholder key and sandbox selected. Users need Node.js 22+ and
+must configure their own key locally. No VS Code extension is needed for that link.
+See [VS Code's MCP integration guide](https://code.visualstudio.com/api/extension-guides/ai/mcp).

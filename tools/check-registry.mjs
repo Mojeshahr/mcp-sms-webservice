@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
+const pkg = read('../package.json');
+const server = read('../server.json');
+assert.equal(server.name, pkg.mcpName, 'Registry name must match package.json mcpName');
+assert.equal(server.version, pkg.version, 'Registry and npm versions must match');
+assert.equal(server.packages.length, 1, 'This server distributes one npm package');
+const distribution = server.packages[0];
+assert.equal(distribution.registryType, 'npm');
+assert.equal(distribution.registryBaseUrl, 'https://registry.npmjs.org');
+assert.equal(distribution.identifier, pkg.name);
+assert.equal(distribution.version, pkg.version);
+assert.equal(distribution.runtimeHint, 'npx');
+assert.equal(distribution.transport.type, 'stdio');
+const key = distribution.environmentVariables.find(input => input.name === 'PAYAM_RESAN_API_KEY');
+assert.equal(key?.isRequired, true);
+assert.equal(key?.isSecret, true);
+assert.equal(key?.value, undefined, 'Never embed an API key in the manifest');
+assert.equal(key?.default, undefined, 'Never embed an API key in the manifest');
+console.log(`Registry metadata matches ${pkg.name}@${pkg.version}`);

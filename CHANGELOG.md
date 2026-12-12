@@ -22,6 +22,9 @@ Dated entries describe project versions; npm availability is established by the
 
 ### Packaging
 
+- Added MCP Registry metadata for `io.github.Mojeshahr/payam-resan`, matching
+  npm ownership metadata, offline consistency checks, and a manual OIDC publication workflow.
+- Added VS Code install links to the English and Persian READMEs.
 - Added `.npmignore` to select the compiled server, vendored contract, and public
   documentation independently of Git tracking. Removed the duplicate `files`
   field from `package.json` so the ignore rules control package contents.

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Mojeshahr/payam-resan",
+  "title": "Payam Resan",
+  "description": "Payam Resan API V4: SMS, voice OTP, contacts, and campaigns.",
+  "repository": {
+    "url": "https://github.com/Mojeshahr/mcp-sms-webservice",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "websiteUrl": "https://docs.payam-resan.com",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@payam-resan/mcp",
+      "version": "0.3.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PAYAM_RESAN_API_KEY",
+          "description": "Your Payam Resan API key. Configure it locally; never share it in chat.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "PAYAM_RESAN_ENV",
+          "description": "Sandbox returns simulated data. Only the exact value production selects your live account. Restart after changes.",
+          "default": "sandbox",
+          "choices": [
+            "sandbox",
+            "production"
+          ],
+          "format": "string"
+        },
+        {
+          "name": "PAYAM_RESAN_SENDER",
+          "description": "Optional default sender for free-text messages and campaigns, for example 3000xxxx.",
+          "format": "string"
+        },
+        {
+          "name": "PAYAM_RESAN_MAX_MESSAGES",
+          "description": "Nonnegative recipient-message limit per server process, including sandbox sends. This is not a monetary limit.",
+          "default": "1000",
+          "format": "number"
+        },
+        {
+          "name": "PAYAM_RESAN_READONLY",
+          "description": "Use 1 for nine query/preparation tools, including real campaign draft creation. Sending, inbox consumption and contact changes are unavailable.",
+          "default": "0",
+          "choices": [
+            "0",
+            "1"
+          ],
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
