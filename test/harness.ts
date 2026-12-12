@@ -2,12 +2,13 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { ElicitRequestSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { createServer } from '../src/server.js';
-export async function connect(approval: boolean | 'decline' | 'cancel' | 'unsupported' = 'unsupported') {
+export async function connect(approval: boolean | 'decline' | 'cancel' | 'unsupported' | 'url-only' = 'unsupported') {
   const client = new Client({ name: 'test', version: '1' }, {
-    capabilities: approval === 'unsupported' ? {} : { elicitation: { form: {} } },
+    capabilities: approval === 'unsupported' ? {} : approval === 'url-only'
+      ? { elicitation: { url: {} } } : { elicitation: { form: {} } },
   });
   const approvals: unknown[] = [];
-  if (approval !== 'unsupported') client.setRequestHandler(ElicitRequestSchema, async request => {
+  if (approval !== 'unsupported' && approval !== 'url-only') client.setRequestHandler(ElicitRequestSchema, async request => {
     approvals.push(request.params);
     return typeof approval === 'boolean' ? { action: 'accept', content: { approve: approval } }
       : { action: approval };

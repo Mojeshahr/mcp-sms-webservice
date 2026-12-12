@@ -36,6 +36,9 @@ agent-specific guidance. Keep one tool per HTTP operation, including GET variant
 budget reservation, output validation and campaign authorization. The wire result
 is preserved, including parts, credit, rejectionReason, row errors and pagination.
 Every success has matching text and structuredContent; errors are text plus isError.
+Service successes preserve the envelope's success/errorCode/error/moreInfo fields
+alongside result, with httpStatus and retryAfter recorded separately. Local dry runs
+do not manufacture service diagnostics. Keep these fields in output schemas too.
 Never print human messages to stdout: it belongs to JSON-RPC.
 
 ## Read-and-prepare mode
@@ -66,7 +69,8 @@ CampaignSubmit additionally binds previewId to the exact normalized submission
 payload. It calls the actual submit endpoint; its separate estimation draft remains
 on the account. Prefer finalizing the existing draft to avoid an extra draft.
 Before either spending operation, re-read the draft, require draft status and compare
-available content/count/schedule data. Null scheduledAt is not proof of immediate
+available title/note/text/sender/count/schedule data. Require the client's form
+capability explicitly; URL-only elicitation is insufficient. Null scheduledAt is not proof of immediate
 sending. There is no API atomic revision/price lock; requiredCredit is an estimate,
 not a server-enforced maximum charge. Do not claim stronger guarantees.
 

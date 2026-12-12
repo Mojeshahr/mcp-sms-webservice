@@ -75,6 +75,8 @@ it.each(tools)('$name calls its V4 operation and returns the complete contract r
   expect(answer.isError, JSON.stringify(json(answer))).toBeUndefined();
   const result = json(answer);
   expect(result).toEqual(answer.structuredContent);
+  expect(result).toMatchObject({ success: true, errorCode: null, error: null,
+    moreInfo: null, httpStatus: 200, retryAfter: null });
   const [url, init] = fetchMock.mock.calls.at(-1)! as [string, RequestInit];
   expect(url).toContain('/uapi/v4/' + tool.path);
   expect(init.method).toBe(tool.verb);
@@ -217,6 +219,18 @@ it.each([
   expect(json(answer)['traceIds']).toHaveLength(1);
   expect(spentSoFar()).toBe(1);
 });
+it('preserves successful envelope diagnostics alongside the complete wire result', async () => {
+  harness = await connect();
+  const result = [{ id: '516000000000000001', parts: 2, credit: 5000 }];
+  fetchMock.mockReturnValue(new Response(JSON.stringify({ success: true, errorCode: null,
+    error: null, moreInfo: 'service diagnostic', result }),
+  { headers: { 'Retry-After': '60' } }));
+  const answer = await harness.call('SendBulk', argsFor('SendBulk'));
+  expect(answer.isError).toBeUndefined();
+  expect(json(answer)).toMatchObject({ success: true, errorCode: null, error: null,
+    moreInfo: 'service diagnostic', httpStatus: 200, retryAfter: '60', result });
+  expect(json(answer)).toEqual(answer.structuredContent);
+});
 it('handles null/invalid envelopes and body-read failures without leaking GET secrets', async () => {
   for (const response of [new Response('null'), new Response('[]'), new Response('{}'),
     { status: 200, headers: new Headers(), text: async () => { throw new Error('secret'); } }]) {
@@ -253,6 +267,28 @@ describe('campaign authorization', () => {
     expect((await harness.call('CampaignFinalizeDraft', { campaignId: 'draft-1' })).isError).toBe(true);
     expect(spentSoFar()).toBe(0);
     expect(fetchMock.mock.calls.some(c => route(c[0]) === 'campaign/draft/finalize')).toBe(false);
+  });
+  it.each(['CampaignFinalizeDraft', 'CampaignSubmit'])('%s rejects clients with only URL elicitation before any service call', async name => {
+    harness = await connect('url-only');
+    const answer = await harness.call(name, argsFor(name));
+    expect(answer.isError).toBe(true);
+    expect(json(answer)['error']).toContain('elicitation');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(spentSoFar()).toBe(0);
+  });
+  it.each([
+    ['CampaignFinalizeDraft', 'title'], ['CampaignFinalizeDraft', 'note'],
+    ['CampaignSubmit', 'title'], ['CampaignSubmit', 'note'],
+  ])('%s refuses a remotely changed %s without spending', async (name, field) => {
+    harness = await connect(true);
+    await harness.call('CampaignCreateDraft', campaign);
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => route(url) === 'campaign/get'
+      ? envelope({ ...info, [field]: 'changed after preparation' }) : service(url, init));
+    const answer = await harness.call(name!, argsFor(name!));
+    expect(answer.isError).toBe(true);
+    expect(harness.approvals).toHaveLength(1);
+    expect(spentSoFar()).toBe(0);
+    expect(fetchMock.mock.calls.some(c => ['campaign/draft/finalize', 'campaign/submit'].includes(route(c[0])))).toBe(false);
   });
 });
 

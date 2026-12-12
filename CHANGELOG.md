@@ -61,6 +61,10 @@ variables. Those are called out first in every release.
   error codes and failures that unexpectedly contain a result.
 - Cancelling a campaign before its spending request releases the execution lock
   and budget reservation; a later attempt still requires fresh user approval.
+- Successful service replies preserve envelope diagnostics and HTTP metadata in
+  both readable and structured results, with matching public output schemas.
+- Campaign execution also rechecks the reported title and note after approval,
+  and clients with only URL elicitation are rejected before contacting the service.
 - Build cleans dist so deleted V3 modules cannot remain in the shipped package.
 - Updated compatible dependency lines (MCP SDK 1.32.2, Zod 4.6.7 and Vitest 5.1.2)
   and refreshed transitive fixes; dependency audit reports no known vulnerabilities.

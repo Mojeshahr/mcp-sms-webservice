@@ -138,6 +138,9 @@ export function registerTools(server) {
             inputSchema: z.object(fields).strict(),
             outputSchema: {
                 server: z.string(), warning: z.string().optional(), result: result.optional(),
+                success: z.boolean().optional(), errorCode: z.number().nullable().optional(),
+                error: z.string().nullable().optional(), moreInfo: z.string().nullable().optional(),
+                httpStatus: z.number().nullable().optional(), retryAfter: z.string().nullable().optional(),
                 dryRun: z.boolean().optional(), preview: z.record(z.string(), z.unknown()).optional(),
                 normalized: z.array(z.record(z.string(), z.unknown())).optional(),
                 traceIds: z.array(z.record(z.string(), z.unknown())).optional(),
@@ -170,7 +173,7 @@ export function registerTools(server) {
                 }
                 if (tool.kind === 'finalize' || tool.kind === 'submit') {
                     const id = String(tool.kind === 'finalize' ? body['campaignId'] : args['previewId'] ?? '');
-                    if (!server.server.getClientCapabilities()?.elicitation) {
+                    if (!server.server.getClientCapabilities()?.elicitation?.form) {
                         throw new ConfigurationError('کلاینت باید فرم تأیید MCP (elicitation) را پشتیبانی کند. بدون تأیید صریح کاربر نهایی‌سازی اجرا نمی‌شود.');
                     }
                     let preview = previews.get(id);
@@ -228,6 +231,8 @@ export function registerTools(server) {
                         return failure(current);
                     const info = asData(current.result);
                     if (info['campaignId'] !== id || info['status'] !== 0 || info['text'] !== preview.body['text'] ||
+                        (Object.hasOwn(info, 'title') && info['title'] !== preview.body['title']) ||
+                        (Object.hasOwn(info, 'note') && (info['note'] ?? null) !== (preview.body['note'] ?? null)) ||
                         info['sender'] !== preview.body['sender'] || info['total'] !== recipients ||
                         (info['scheduledAt'] != null && info['scheduledAt'] !== preview.body['sendTime'])) {
                         throw new ConfigurationError('پیش‌نویس تغییر کرده یا دیگر پیش‌نویس نیست. پیش‌نمایش و تأیید تازه لازم است.');
@@ -263,7 +268,9 @@ export function registerTools(server) {
                             body: campaignBody(body), estimate, environment: chosenServer(),
                         });
                 }
-                return reply({ result: answer.result, ...extras,
+                return reply({ success: true, errorCode: answer.code, error: answer.message,
+                    moreInfo: answer.moreInfo, httpStatus: answer.httpStatus, retryAfter: answer.retryAfter,
+                    result: answer.result, ...extras,
                     ...(held ? { budget: budget() } : {}),
                     ...(['send', 'draft', 'finalize', 'submit'].includes(tool.kind) || tool.name === 'GetAccountInfo' || tool.path.startsWith('campaign/') ? { creditUnit: 'ریال' } : {}),
                     ...(tool.kind === 'inbox' ? { count: Array.isArray(answer.result) ? answer.result.length : 0,

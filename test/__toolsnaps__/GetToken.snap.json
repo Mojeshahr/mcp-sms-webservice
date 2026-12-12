@@ -64,6 +64,39 @@
         ],
         "description": "نتیجه درخواست؛ در صورت خطا null است."
       },
+      "success": {
+        "type": "boolean"
+      },
+      "errorCode": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "moreInfo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "httpStatus": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "retryAfter": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "dryRun": {
         "type": "boolean"
       },

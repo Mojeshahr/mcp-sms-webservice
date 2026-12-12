@@ -64,7 +64,8 @@ export async function call(path: string, body: Record<string, unknown> = {},
           (envelope['moreInfo'] !== null && typeof envelope['moreInfo'] !== 'string')) {
         return { ...base, message: 'پاکت موفق نسخه ۴ معتبر نیست.' };
       }
-      return { ...base, ok: true, result: envelope['result'], uncertain: false };
+      return { ...base, ok: true, result: envelope['result'],
+        moreInfo: envelope['moreInfo'] as string | null, uncertain: false };
     }
     const code = typeof envelope['errorCode'] === 'number' ? envelope['errorCode'] : null;
     const validFailure = code !== null && Number.isInteger(code) &&
