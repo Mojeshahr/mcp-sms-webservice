@@ -1,0 +1,31 @@
+# npm package contents. Git tracking is controlled separately by .gitignore.
+# Exclude everything, then include the runtime, contract, and public documentation.
+/*
+!/dist/
+!/dist/**
+!/spec/
+!/spec/**
+!/docs/
+!/docs/**
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/RELEASING.md
+!/README.md
+!/README.en.md
+!/LICENSE
+
+# Exclude local credentials, client configurations, and temporary files even
+# when they are placed inside an included directory.
+**/.env
+**/.env.*
+**/.npmrc
+**/.mcp.json
+**/mcp-config.json
+**/.vscode/
+**/.cursor/
+**/.copilot/
+**/node_modules/
+**/.git/
+**/.DS_Store
+**/*.log
+**/*.tgz

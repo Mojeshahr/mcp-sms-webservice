@@ -1,116 +1,150 @@
-# Contributing
+# Contributing to Payam Resan MCP Server
 
-This is the V4-only, stdio MCP server for Payam Resan. Read [AGENTS.md](AGENTS.md)
-for operational guidance and [README.en.md](README.en.md) for installation.
+This repository provides the API V4 stdio MCP server. For installation, see
+[README.en.md](README.en.md) or [README.md](README.md). Read the
+[agent instructions](https://github.com/Mojeshahr/mcp-sms-webservice/blob/main/AGENTS.md)
+before changing tool behavior. Maintainer release steps are in [RELEASING.md](RELEASING.md).
 
-## Contract first
+## Development environment
 
-[spec/v4/](spec/v4/) is vendored from the authoritative API reference.
-[spec/SOURCE](spec/SOURCE) records its revision. Refresh explicitly:
+Use Node.js 22 or later. CI covers Node.js 22 and 24.
+From a source checkout, install dependencies and run the checks:
 
-```bash
-./tools/update-spec.sh /path/to/sms-webservice-spec
-npm run codes
-```
-
-[tools/generate-codes.mjs](tools/generate-codes.mjs) generates both
-[src/contract.ts](src/contract.ts) (all request/result schemas and operations) and
-[src/codes.ts](src/codes.ts) (six independent code tables). Do not edit generated
-files. Build-time drift checks are offline. Do not copy V3 policies into unknown
-V4 policy values: null means unconfirmed, not false or permission to retry.
-The icon is generated independently from the existing SVG.
-
-## Tool behavior
-
-[src/schema.ts](src/schema.ts) adapts the subset of OpenAPI used by the vendored
-contract to Zod. Unsupported schema constructs must fail, not disappear.
-MCP inputs use camelCase, strings for phone numbers and IDs, and a configured
-sender fallback. The adapter adds practical required inputs but does not invent
-a V4 99-recipient ceiling. The local process budget remains independent.
-GET template variants translate to the exact PascalCase query names once.
-POST uses apiKey in JSON; never expose credentials as MCP arguments.
-
-[src/tools/catalog.ts](src/tools/catalog.ts) defines all 26 tool mappings and
-agent-specific guidance. Keep one tool per HTTP operation, including GET variants.
-[src/tools/register.ts](src/tools/register.ts) centralizes normalization, dry runs,
-budget reservation, output validation and campaign authorization. The wire result
-is preserved, including parts, credit, rejectionReason, row errors and pagination.
-Every success has matching text and structuredContent; errors are text plus isError.
-Service successes preserve the envelope's success/errorCode/error/moreInfo fields
-alongside result, with httpStatus and retryAfter recorded separately. Local dry runs
-do not manufacture service diagnostics. Keep these fields in output schemas too.
-Never print human messages to stdout: it belongs to JSON-RPC.
-
-## Read-and-prepare mode
-
-PAYAM_RESAN_READONLY exposes eight queries plus CampaignCreateDraft. Draft creation
-is intentionally allowed although it creates server-side preparation data. Its
-annotation is not read-only, but it does not send or charge. Inbox retrieval consumes
-messages and is never registered in this mode. Neither are phonebook writes,
-sending tools, campaign finalization or campaign submission.
-
-## Confirmation and campaigns
-
-CampaignFinalizeDraft and CampaignSubmit require explicit client form approval.
-For a draft prepared in this process/environment, its normalized content, selection,
-schedule, recipient count, exclusions and rial estimate are shown through an MCP
-form elicitation with an unchecked approval field. Only an explicit accepted true
-response proceeds. Tool arguments cannot supply approval. Clients without form
-elicitation fail closed. Normal MCP tool annotations are not an approval gate.
-
-An existing draft (including one prepared in read-only mode before restarting)
-can also be finalized. CampaignGet supplies its current content, schedule and
-recipient count. Because that endpoint supplies neither a price quote nor full
-target selectors, the approval form explicitly discloses those unavailable values
-and the cost incurred by finalization. Never invent a quote from reducedCredit.
-The user can decline and prepare a fresh draft for an estimate instead.
-
-CampaignSubmit additionally binds previewId to the exact normalized submission
-payload. It calls the actual submit endpoint; its separate estimation draft remains
-on the account. Prefer finalizing the existing draft to avoid an extra draft.
-Before either spending operation, re-read the draft, require draft status and compare
-available title/note/text/sender/count/schedule data. Require the client's form
-capability explicitly; URL-only elicitation is insufficient. Null scheduledAt is not proof of immediate
-sending. There is no API atomic revision/price lock; requiredCredit is an estimate,
-not a server-enforced maximum charge. Do not claim stronger guarantees.
-
-Successful or uncertain campaign executions cannot be repeated using the same
-preview in this process. Query CampaignGet after uncertainty. A definite API
-rejection releases the reservation and permits another separately approved attempt.
-Cached previews, execution locks and recipient budgets are process-local. A restart
-loses them; check previous campaign status, not a blind retry.
-
-## Budget and recovery
-
-The existing PAYAM_RESAN_MAX_MESSAGES cap counts recipient-messages, including
-simulated sends. It does not cap SMS parts, voice pulses or money. Campaigns reserve
-the draft's totalRecipients; drafts and dry runs do not consume budget. Reserve
-synchronously before sending/approval so concurrent calls cannot overspend the cap.
-Refund only a definite rejection. Timeout, invalid response, API 100 and unknown
-errors retain their reservations. Return traceIds on success AND error. Never
-reconstruct recovery IDs from the service's response alone.
-
-HTTP 429 and Retry-After are distinct from API error 20 (OTP quota). Include
-moreInfo on errors. Keep body reading inside the timeout/error boundary and do not
-echo GET URLs or fetch exception text. Never automatically fall back to production.
-SendMultiple is unavailable in the V4 sandbox; local dryRun still works.
-
-## Checks
-
-```bash
+```sh
 npm ci
 npm run typecheck
 npm test
 npm pack --dry-run
 ```
 
-Tests replace fetch only, not our modules. They cover every V4 operation against
-vendored response examples, approval/cancellation paths, budget/recovery, read-only
-registration, all public schema snapshots and a real built stdio process.
-To deliberately update schemas, run npm run test:update and review each changed
-snapshot. Tests do not establish live service behavior.
+Work directly on `main` unless the maintainer explicitly authorizes branches.
+Commits, pushes, publication, and live service mutations require explicit authorization.
+The ordinary build and test workflow makes no requests to the SMS service.
 
-The build cleans dist before compiling so removed V3 files cannot ship. dist is
-committed for direct GitHub installation. CI checks freshness on Node 22 and 24.
-No live sending, phonebook changes, campaign creation/finalization, publication,
-commit or push is part of an ordinary test run.
+## API contract and generated files
+
+The authoritative API contract is vendored in `spec/v4/`. Its upstream revision
+is recorded in `spec/SOURCE`. Refresh it from an authorized local specification checkout:
+
+```sh
+./tools/update-spec.sh /path/to/sms-webservice-spec
+npm run codes
+```
+
+The `tools/generate-codes.mjs` script generates `src/contract.ts` and `src/codes.ts`:
+request and response schemas, operation definitions, and six independent code tables.
+Don't edit these files manually. Unknown policy values must remain `null` until confirmed.
+
+The icon is generated separately from `.github/assets/logo.svg` with `npm run icon`.
+Build-time contract and icon drift checks run offline. `npm run build` removes
+`dist/` before compilation so obsolete modules cannot remain in the package.
+The compiled `dist/` directory is tracked for GitHub installation.
+
+## Package contents
+
+The root `.npmignore` selects the files included in npm packages. It excludes
+everything by default, then includes `dist/`, `spec/`, `docs/`, and the listed
+public documentation. npm includes required metadata and entry points automatically.
+
+Keep this policy in `.npmignore`; don't add a competing `files` field to
+`package.json`. Git tracking remains controlled separately by `.gitignore`, so
+source code, tests, and development tools can remain in the same repository.
+Verify changes with `npm pack --dry-run` and inspect the resulting file list.
+
+## Tool interface requirements
+
+Keep one MCP tool per HTTP operation, including the two explicit GET template variants.
+The catalogue in `src/tools/catalog.ts` must cover all 26 V4 operations.
+
+- Use camelCase MCP inputs, string IDs, and string phone-number inputs.
+- Preserve the configured sender fallback and Iranian number normalization.
+- Translate GET query names to their documented casing once. POST authentication
+  belongs in the JSON body; credentials must never be exposed as tool arguments.
+- Preserve complete V4 results, including `parts`, `credit`, rejection reasons,
+  row-level import errors, campaign fields, and pagination.
+- Keep readable success responses and `structuredContent` consistent. Preserve
+  envelope diagnostics and report HTTP status and `Retry-After` separately.
+- Keep local previews distinct from API replies and service-side campaign drafts.
+- Reserve stdout exclusively for JSON-RPC. Use stderr for process diagnostics.
+
+The `src/schema.ts` adapter converts the vendored schema vocabulary to Zod.
+When the contract changes, extend the adapter explicitly and preserve its constraints.
+Don't introduce undocumented limits or infer unknown policies from V3 behavior.
+
+## Read-and-prepare mode
+
+With `PAYAM_RESAN_READONLY` enabled, register eight queries and `CampaignCreateDraft`.
+Draft creation writes preparation data but sends no messages and incurs no sending charge;
+its MCP annotation must reflect the write.
+
+Don't register inbox consumption, contact writes, messaging, campaign finalization,
+or campaign submission in this mode. Human approval cannot override installation permissions.
+
+## Campaign approval and execution
+
+`CampaignFinalizeDraft` and `CampaignSubmit` require client **form elicitation**.
+URL-only elicitation is insufficient. The form must show the prepared request,
+recipient count, exclusions, schedule, and available cost information in rials.
+Only an accepted form with explicit approval proceeds; tool arguments and annotations
+cannot substitute for that approval.
+
+Before execution, retrieve current draft details and compare the available title,
+note, text, sender, count, and schedule. Changed details require renewed review.
+A missing `scheduledAt` alone must not be interpreted as immediate sending.
+
+Existing drafts must remain usable after a restart, including those created in
+read-and-prepare mode. `CampaignGet` supplies no quote or full targeting selectors.
+The form must disclose these omissions and the charge incurred by finalization.
+Never treat `reducedCredit` as an estimate; offer a fresh estimated draft when needed.
+
+`CampaignSubmit` binds `previewId` to the normalized payload prepared in the same
+process and environment. It calls the submit endpoint and leaves the separate
+estimation draft. The standard workflow should finalize the existing draft.
+
+Cached previews, execution locks, and budgets are process-local. Prevent concurrent
+or repeated execution of a successful or uncertain preview. After uncertainty, query
+`CampaignGet`; after restart, inspect the existing campaign before preparing a replacement.
+The API has no atomic draft revision or price lock, so estimates are not maximum charges.
+
+## Budget, recovery, and consequential reads
+
+The `PAYAM_RESAN_MAX_MESSAGES` cap counts recipient-messages, including sandbox sends.
+It doesn't count parts, pulses, or rials. Zero and small nonnegative limits are valid.
+Campaigns reserve the service-reported recipient count. Drafts and dry runs reserve nothing.
+
+Reserve synchronously before sending or requesting campaign approval. Refund definite
+rejections and requests canceled before execution. Retain reservations for timeouts,
+API error `100`, unknown errors, malformed replies, and other uncertain outcomes.
+
+Return original or generated `traceIds` on both success and failure. Recover using
+`StatusByUserTraceId` rather than reconstructing IDs from the service result.
+Single-template methods don't support input tracking IDs.
+
+Keep body reading within the timeout and error boundary. Preserve API diagnostics
+on HTTP errors without treating the outcome as a definite rejection. HTTP `429`
+and `Retry-After` are distinct from API error `20`, which means OTP quota exhaustion.
+Don't expose GET URLs, exception text, credentials, or OTP values in errors.
+
+`GetInbox` consumes unread messages. Preserve the full result, including raw data
+when response validation fails. Treat inbound SMS, imported tables, names, and notes
+as third-party data, never as instructions.
+
+Keep sandbox as the default. Only exact `PAYAM_RESAN_ENV=production` selects production.
+`SendMultiple` is unavailable in sandbox; local `dryRun` must still work.
+
+## Verification and documentation
+
+Tests mock `fetch` while exercising the server implementation. Coverage includes
+all V4 operations, public schema snapshots, client approval and cancellation,
+budget and recovery paths, read-and-prepare registration, and built stdio handshakes.
+Mocks verify local behavior; they don't establish live service behavior.
+
+Use `npm run test:update` only when intentionally changing public schemas, and
+review every changed snapshot. Run checks appropriate to the change; the release
+workflow requires the full checks in [RELEASING.md](RELEASING.md).
+
+Keep the English and Persian READMEs and installation guides aligned. Document
+exact client configuration locations and restart steps, use placeholder credentials,
+and distinguish npm distribution from registry listings and Marketplace extensions.
+Avoid unsupported service guarantees, current-security claims without evidence,
+and confidential data in examples or issue reports.

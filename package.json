@@ -1,7 +1,7 @@
 {
   "name": "@payam-resan/mcp",
   "version": "0.3.0",
-  "description": "MCP server for the Payam Resan SMS web service",
+  "description": "Official Payam Resan API V4 MCP server for SMS, voice OTP, contacts and campaigns",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
@@ -14,14 +14,6 @@
     "payam-resan-mcp": "dist/index.js"
   },
   "main": "dist/index.js",
-  "files": [
-    "dist",
-    "spec",
-    "CHANGELOG.md",
-    "README.md",
-    "README.en.md",
-    "LICENSE"
-  ],
   "scripts": {
     "codes": "node tools/generate-codes.mjs",
     "codes:check": "node tools/generate-codes.mjs --check",
@@ -60,6 +52,6 @@
     "iran"
   ],
   "bugs": {
-    "url": "https://github.com/Mojeshahr/mcp-sms-webservice/issues"
+    "url": "https://payam-resan.com/contact/"
   }
 }

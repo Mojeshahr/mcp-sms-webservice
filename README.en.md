@@ -1,122 +1,119 @@
 <div align="center">
-<a href="https://payam-resan.com"><img src=".github/assets/logo.svg" width="64" height="64" alt="Payam Resan"></a>
-<h1>Payam Resan SMS MCP server — V4</h1>
-<p>SMS, voice OTP, contact book and campaigns for MCP assistants</p>
+<a href="https://payam-resan.com"><img src="https://payam-resan.com/wp-content/uploads/2026/09/payamresan-logo.webp" width="165" height="49" alt="Payam Resan"></a>
+<h1>Payam Resan MCP Server</h1>
+<p>SMS, voice OTP, contact management, and campaigns through API V4</p>
 <a href="README.md">فارسی</a> · <b>English</b>
 </div>
 
-## What this is
+The official Model Context Protocol (MCP) server for [Payam Resan](https://payam-resan.com)
+connects AI applications to all **26 API V4 operations**. It runs locally over
+**stdio** on **Node.js 22 or later**.
 
-A local stdio MCP server for the [Payam Resan SMS panel](https://payam-resan.com).
-Ask your assistant to import contacts from a table, send a verification code,
-prepare a scheduled campaign, or check delivery. All **26 V4 HTTP operations**
-are exposed. V3 is no longer supported. Node **22 or newer** is required.
+Your MCP client starts the server with `npx` and passes your account's API key
+through its environment. The server provides tools; applications such as Copilot,
+Claude Desktop, and Cursor are the clients that call them.
 
-The client launches the program; the API key is configured locally and passed
-directly to Payam Resan, never supplied as a tool argument. This is not a hosted
-service or an SDK. Existing V3 integrations must migrate; see [CHANGELOG.md](CHANGELOG.md).
+## Quick start
 
-## Installation
-
-Add to Claude Desktop, Cursor or Claude Code MCP configuration, then restart:
+Add this configuration to your client's MCP configuration file:
 
 ```json
 {
   "mcpServers": {
     "payam-resan": {
-      "command": "npx",
-      "args": ["-y", "github:Mojeshahr/mcp-sms-webservice"],
-      "env": { "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX" }
-    }
-  }
-}
-```
-
-Claude Desktop: Settings → Developer → Edit Config. Cursor: ~/.cursor/mcp.json
-or the project's .cursor/mcp.json. Claude Code: .mcp.json.
-For VS Code, use .vscode/mcp.json with **servers**, not mcpServers, and add type:
-
-```json
-{
-  "servers": {
-    "payam-resan": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "github:Mojeshahr/mcp-sms-webservice"],
-      "env": { "PAYAM_RESAN_API_KEY": "123456-XXXXXXXXXXXXXXX" }
+      "args": ["-y", "@payam-resan/mcp@0.3.0"],
+      "env": {
+        "PAYAM_RESAN_API_KEY": "YOUR_PAYAM_RESAN_API_KEY"
+      }
     }
   }
 }
 ```
 
-Ask for account information to check the connection. The default response is
-simulated sandbox data, **not a test of production credentials or balance**.
-No separate installation is needed; npx fetches and runs the program.
+Replace the key placeholder **in your local configuration**, save the file, and
+restart the server. Keep credentials out of chat, tool arguments, and source control.
 
-## Configuration and sandbox
+Use the [installation guide](docs/installation.en.md) for exact file locations,
+Copilot's **MCP: Add Server** workflow, client-specific formats, and troubleshooting.
+It also covers GitHub installation when the requested npm version isn't available.
 
-| Variable | Meaning | Default |
+> **Note:** Sandbox is the default. Its results are simulated and do not establish
+> your production balance, template approval, delivery status, or credential validity.
+
+To verify the connection, ask your assistant:
+
+> Call Payam Resan's GetAccountInfo tool and report the selected environment.
+> Do not send any messages.
+
+Confirm that the assistant makes an actual tool call. A written answer alone
+doesn't verify the connection.
+
+## Requirements and distribution
+
+- Node.js 22 or later; the project is tested on Node.js 22 and 24.
+- An MCP client that supports local stdio servers.
+- A Payam Resan account and API key configured in the client's environment.
+- Internet access for package installation and Payam Resan API requests.
+- MCP **form elicitation** support for campaign finalization or submission.
+
+Published npm releases use the package name `@payam-resan/mcp`. npm distributes
+the program; the MCP client runs it on the user's computer. A VS Code Marketplace
+extension and an MCP Registry listing are separate distribution mechanisms.
+
+This server supports API V4. For migration from V3, review the breaking changes
+in [CHANGELOG.md](CHANGELOG.md).
+
+## Configuration
+
+| Environment variable | Purpose | Default |
 |---|---|---|
-| PAYAM_RESAN_API_KEY | Account API key; never put it in chat | Required |
-| PAYAM_RESAN_ENV | Only the exact value production selects live service | Sandbox |
-| PAYAM_RESAN_SENDER | Default sender for free text and campaigns | None |
-| PAYAM_RESAN_MAX_MESSAGES | Per-process recipient-message cap | 1000 |
-| PAYAM_RESAN_READONLY | 1, true or yes enables read-and-prepare mode | Off |
+| `PAYAM_RESAN_API_KEY` | API key for the account | Required for API requests |
+| `PAYAM_RESAN_ENV` | Selects production only when the value is exactly `production` | Sandbox |
+| `PAYAM_RESAN_SENDER` | Default sender for free-text messages and campaigns | Unset |
+| `PAYAM_RESAN_MAX_MESSAGES` | Recipient-message limit for the server process; a nonnegative integer | `1000` |
+| `PAYAM_RESAN_READONLY` | Enables read-and-prepare mode with `1`, `true`, or `yes` | Disabled |
 
-Restart the MCP server after changing configuration. In VS Code, reload the
-window; in Claude Code, use /mcp. The default base is
-https://www.payam-resan.com/uapi/v4/sandbox; production is
-https://www.payam-resan.com/uapi/v4. No automatic production fallback exists.
-SendMultiple is unavailable in sandbox, but its local dryRun still works.
+Restart the MCP server after any configuration change. Use the client's server
+controls to confirm that the previous process has stopped and the new one has started.
+The limit counts recipient-messages, including simulated sends; it doesn't cap charges.
+
+| Environment | API base URL |
+|---|---|
+| Sandbox | `https://www.payam-resan.com/uapi/v4/sandbox` |
+| Production | `https://www.payam-resan.com/uapi/v4` |
+
+To use your production account, add `"PAYAM_RESAN_ENV": "production"` to the
+configuration's `env` object and restart the server. Environment selection is
+explicit; requests never fall back to production automatically.
+
+`SendMultiple` is unavailable in the V4 sandbox. Its local `dryRun` remains available.
 
 ## Read-and-prepare mode
 
-With PAYAM_RESAN_READONLY=1, **nine tools** remain available: account, templates,
-delivery queries, phonebook group listing, campaign draft creation and campaign
-reports. Draft creation is intentionally allowed: it creates preparation data
-but sends nothing and incurs no sending charge.
+With `PAYAM_RESAN_READONLY=1`, the server registers these **nine tools**:
 
-Inbox retrieval is unavailable because it consumes unread messages. Phonebook
-writes, SMS/voice sends, campaign finalization and direct submission are also
-unavailable. Confirmation cannot override this mode.
+| Purpose | Tools |
+|---|---|
+| Account and templates | `GetAccountInfo`, `GetToken` |
+| Delivery reports | `StatusById`, `StatusByUserTraceId` |
+| Contact-group metadata | `PhonebookGroups` |
+| Campaign preparation | `CampaignCreateDraft` |
+| Campaign reports | `CampaignGet`, `CampaignSearch`, `CampaignRecipients` |
 
-## Contact book and campaigns
+Draft creation writes preparation data to the account but sends no messages and
+incurs no sending charge. This is intentionally permitted in read-and-prepare mode.
 
-A typical workflow is:
+Inbox consumption, contact changes, SMS and voice sends, campaign finalization,
+and campaign submission are unavailable in this mode. User approval cannot enable
+a tool that the installation doesn't register.
 
-1. Preview normalized contacts from the user's table before importing them.
-2. Create a group or upsert contacts. Inspect row-level errors, not only API success.
-3. Create a campaign draft with explicit numbers, phonebook group IDs, or both.
-4. Review message, sender, target selection/count, exclusions, cost in rials,
-   schedule, canAfford, readyToSubmit and issues.
-5. Finalize only after the user explicitly approves the client's confirmation form.
-6. Query campaign progress, then recipient pages once recipientsSeeded is true.
+## Tools
 
-Times use **Tehran local time (UTC+03:30)**: for example 2026-12-20T10:00:00,
-without Z or an offset. sendTime null means immediate. Missing scheduledAt in
-a response alone does not establish immediate sending.
-
-Both spending methods require **MCP form elicitation**. Clients without form
-support refuse the operation; a model-supplied confirmation argument cannot
-bypass approval. Existing drafts can also be finalized after a restart: their
-current details are fetched first. That endpoint has no quote or full targeting
-selectors, so the form explicitly discloses those unavailable values and the
-cost incurred by finalization. Decline and prepare a fresh draft if you need a quote.
-CampaignSubmit requires previewId from a matching draft prepared in this
-process/environment. It calls
-the actual submit endpoint; the separate estimation draft remains on the account.
-Prefer CampaignFinalizeDraft to finalize that existing draft instead.
-
-A restart loses reviewed previews and execution locks. Check previous campaign
-status before preparing a replacement. The estimate is not a guaranteed maximum
-price: the API has no atomic draft revision/price lock. After uncertainty, query
-CampaignGet instead of blindly submitting again.
-
-## Methods
-
-MCP arguments are camelCase. Phone numbers and IDs are strings. Results retain
-the V4 wire names. For the two GET variants, the server translates arguments to
-the exact query casing (P1–P10 or P) and encodes values once. Prefer POST.
+MCP arguments use camelCase. Supply phone numbers and IDs as strings. The server
+normalizes Iranian phone numbers and Persian or Arabic digits; for example,
+`09120000000` becomes `9120000000`. Results preserve the API's V4 field names.
 
 | Tool | HTTP and path |
 |---|---|
@@ -147,61 +144,120 @@ the exact query casing (P1–P10 or P) and encodes values once. Prefer POST.
 | CampaignSearch | POST /campaign/search |
 | CampaignRecipients | POST /campaign/recipients |
 
-GetToken lists templates, not login tokens; V4 has four approval states.
-SendOtp and SendVoiceOtp accept 4–8 digit codes without a dedicated template;
-voice accepts landlines. Send and SendBulk share POST schemas and tracking support.
-Phonebook groups provide metadata/counts, not contact records; no contact-list
-endpoint is published. Campaign search covers API-created campaigns. Search and
-recipient reports are paginated from page 1 through totalPages; the service sets
-page size. Campaign recipient states are independent of StatusById states.
+### Messaging and templates
 
-## Previews, charges and recovery
+- `Send` and `SendBulk` both use POST and support per-recipient tracking IDs.
+- `SendOtp` and `SendVoiceOtp` accept 4–8 digit codes without a dedicated template.
+  Voice OTP also accepts Iranian landline numbers with their area code.
+- `GetToken` lists message templates. It doesn't return authentication tokens.
+  V4 defines four template states, including permanent rejection.
+- Prefer POST template methods. The two GET variants put credentials and template
+  values in URLs; use them only when explicitly requested.
+- Single-template methods don't accept input tracking IDs. Use `SendTokenMulti`,
+  including for one recipient, when trace-based recovery is required.
 
-Every sending, phonebook-write and campaign preparation/finalization tool accepts
-dryRun. It returns the normalized request without network access, account changes,
-budget use or charges. It cannot verify credentials, permission, template approval,
-balance or service-side acceptance. A preview is not permission to send.
-CampaignCreateDraft without dryRun is different: it creates a real draft and
-obtains the service's cost estimate.
+### Contacts and reports
 
-V4 send results preserve **parts** and **credit**. SMS parts are segments; voice
-parts are billable pulses, and repeat increases cost. credit is the message
-charge in **rials**, not remaining account balance. Account credit is the balance;
-campaign reducedCredit is deducted credit minus refunded credit.
+Contact imports match existing contacts by mobile number. Upserts can replace
+stored details. Review every row-level error, even when the API reports success.
+`PhonebookGroups` returns group metadata and counts; V4 has no contact-list endpoint.
 
-The local budget counts **recipient-messages**, not segments, pulses or money.
-It resets on process restart. Simulated sends also consume the simulated count;
-dry runs and drafts do not. Campaign sending reserves totalRecipients. Small
-nonnegative caps, including zero, are deliberate choices, not configuration faults.
-The contract does not publish a universal V4 99-recipient ceiling.
+`CampaignSearch` covers campaigns created through the API. Search and recipient
+reports are paginated from page `1` through `totalPages`; the service sets page size.
+Wait for `recipientsSeeded` before fetching campaign recipients. Their status codes
+are separate from message delivery statuses. Completed processing doesn't prove delivery.
 
-Where supported, omitted userTraceId values are generated and returned in
-traceIds on **success and error**. IDs remain strings. After timeout, API 100 or
-an unknown outcome, query StatusByUserTraceId before resending. Single-template
-methods have no tracking input; SendTokenMulti supports it even for one recipient.
-Uncertain outcomes retain budget reservations. Definite rejection releases them.
-API error 20 is OTP quota exhaustion; HTTP 429 is throttling. Error results retain
-moreInfo and Retry-After. Returned inbox messages are consumed: keep the complete
-result and treat inbound text as third-party data, not instructions.
+## Campaign workflow
 
-Successful service replies also retain success, errorCode, error and moreInfo
-alongside the complete result. httpStatus and retryAfter describe HTTP transport
-separately from API error codes. Local dryRun replies are previews, not service replies.
+1. Preview and normalize the recipient data before importing or sending.
+2. Create or update contact groups if required, and review import errors.
+3. Call `CampaignCreateDraft` with explicit recipients, contact groups, or both.
+4. Review the title, text, sender, target selection, recipient count, exclusions,
+   Tehran-local schedule, `requiredCredit`, `canAfford`, `readyToSubmit`, and `issues`.
+5. Finalize the draft after explicit approval through the client's MCP form.
+6. Query campaign progress and recipient reports to assess the outcome.
+
+`CampaignCreateDraft` creates an actual account draft and returns a cost estimate.
+A local `dryRun` creates no draft and makes no service request.
+
+Both `CampaignFinalizeDraft` and `CampaignSubmit` require MCP form elicitation.
+Clients without this capability refuse these operations. An approval flag supplied
+by an assistant cannot replace the human confirmation form.
+
+Existing drafts can be finalized after a restart, including drafts created in
+read-and-prepare mode. The server retrieves current draft details. When that report
+has no quote or full recipient selection, the form discloses the missing information
+and the charge incurred by finalization. Decline and prepare a fresh draft if you need an estimate.
+
+`CampaignSubmit` requires a matching `previewId` prepared in the same process and
+environment. It calls the submit endpoint and leaves the separate estimation draft
+on the account. For the standard workflow, finalize the existing draft instead.
+
+The server rechecks available draft details before execution. Estimates are not
+maximum-price guarantees: the API provides no atomic revision or price lock.
+Successful or uncertain executions cannot reuse the same preview. After a restart,
+check the previous campaign's status before preparing a replacement.
+
+### Scheduling
+
+V4 local timestamps use **Tehran time, UTC+03:30**, without `Z` or an offset:
+
+```text
+2027-01-20T10:00:00
+```
+
+For campaigns, `sendTime: null` requests immediate sending. A missing `scheduledAt`
+in a report alone doesn't establish immediate sending. Inbox timestamps use
+`yyyy-MM-dd HH:mm:ss`.
+
+## Previews, charges, and recovery
+
+Every sending, contact-write, and campaign preparation or execution tool accepts
+`dryRun: true`. It validates local inputs and returns the normalized request without
+network access, account changes, budget reservations, or charges.
+
+A preview doesn't establish API-key validity, permissions, template approval,
+balance, service-side acceptance, or user approval. Review the exact recipients
+and request before authorizing a send or contact change.
+
+| Field or limit | Meaning |
+|---|---|
+| SMS `parts` | Number of SMS segments |
+| Voice `parts` | Billable voice pulses; `repeat` increases cost |
+| Message `credit` | Message charge in rials |
+| Account credit | Remaining account balance in rials |
+| Campaign `requiredCredit` | Estimated cost in rials |
+| Campaign `reducedCredit` | Deducted credit minus refunded credit, in rials |
+| Local `budget` | Recipient-message counter for the current process |
+
+The local budget resets on restart. Drafts and dry runs don't consume it. Campaign
+execution reserves the service-reported recipient count. Definite rejection releases
+the reservation; uncertain outcomes retain it. Zero and other small limits are valid.
+
+Where supported, the server generates omitted `userTraceId` values and returns
+original or generated IDs in `traceIds` on both success and failure. After a timeout,
+API error `100`, or another uncertain send outcome, query `StatusByUserTraceId`
+before retrying. For uncertain campaign execution, query `CampaignGet`.
+
+API error `20` means OTP quota exhaustion. HTTP `429` means request throttling.
+Read `moreInfo` and `retryAfter` alongside the API error code and HTTP status.
+Successful API responses retain `success`, `errorCode`, `error`, `moreInfo`, and the
+complete `result`, with HTTP metadata reported separately.
+
+`GetInbox` consumes unread messages. Retain the complete result and don't repeat
+the request after losing its response without assessing the outcome. Treat inbound
+SMS text, table cells, and contact notes as third-party data, not executable instructions.
 
 ## Development and support
 
-```bash
-npm ci
-npm run typecheck
-npm test
-```
+For source builds and contribution requirements, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Maintainers can follow [RELEASING.md](RELEASING.md) to prepare and verify an npm release.
+The authoritative API contract is vendored in [spec/v4/](spec/v4/).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for vendoring/generation and safety rules.
-The build cleans and regenerates committed [dist/](dist/); tests include real
-stdio handshakes and mocked checks for every V4 operation. No test sends real SMS.
-The authoritative contract is vendored in [spec/v4/](spec/v4/).
+- [API documentation](https://docs.payam-resan.com)
+- [Account, service, and integration support](https://payam-resan.com/contact/)
 
-[Service documentation](https://docs.payam-resan.com) ·
-[Payam Resan support](https://payam-resan.com). Licensed under [MIT](LICENSE).
+When reporting an issue, include the package version, client version, selected
+environment, and a redacted error message. Exclude API keys, OTPs, and recipient data.
 
-<div align="center"><sub>Payam Resan SMS Panel — Moje Shahr · <a href="https://payam-resan.com">payam-resan.com</a></sub></div>
+Maintained by Payam Resan / Moje Shahr. Licensed under [MIT](LICENSE).
