@@ -48,11 +48,14 @@ export async function call(path, body = {}, verb = 'POST', signal) {
             return { ...base, message: 'پاکت پاسخ نسخه ۴ معتبر نیست.' };
         }
         const envelope = raw;
-        if (!response.ok || typeof envelope['success'] !== 'boolean' ||
+        if (typeof envelope['success'] !== 'boolean' ||
             !['errorCode', 'error', 'moreInfo', 'result'].every(key => Object.hasOwn(envelope, key))) {
             return { ...base, message: `پاسخ HTTP ${response.status} یا پاکت نسخه ۴ نامعتبر است.` };
         }
         if (envelope['success'] === true) {
+            if (!response.ok) {
+                return { ...base, message: `پاسخ HTTP ${response.status} با پاکت موفق سازگار نیست.` };
+            }
             if (envelope['errorCode'] !== null || envelope['error'] !== null ||
                 (envelope['moreInfo'] !== null && typeof envelope['moreInfo'] !== 'string')) {
                 return { ...base, message: 'پاکت موفق نسخه ۴ معتبر نیست.' };
@@ -60,8 +63,14 @@ export async function call(path, body = {}, verb = 'POST', signal) {
             return { ...base, ok: true, result: envelope['result'], uncertain: false };
         }
         const code = typeof envelope['errorCode'] === 'number' ? envelope['errorCode'] : null;
-        const rejected = code !== null && ((code >= 1 && code <= 6) || (code >= 8 && code <= 24));
-        return { ...base, code, uncertain: !rejected,
+        const validFailure = code !== null && Number.isInteger(code) &&
+            (envelope['error'] === null || typeof envelope['error'] === 'string') &&
+            (envelope['moreInfo'] === null || typeof envelope['moreInfo'] === 'string') &&
+            envelope['result'] === null;
+        const rejected = validFailure && ((code >= 1 && code <= 6) || (code >= 8 && code <= 24));
+        // Keep diagnostics from a valid failure envelope even on HTTP errors, but
+        // don't infer a definite rejection from malformed data or an HTTP error.
+        return { ...base, code, uncertain: !response.ok || !rejected,
             message: typeof envelope['error'] === 'string' ? envelope['error'] : 'درخواست ناموفق بود.',
             moreInfo: typeof envelope['moreInfo'] === 'string' ? envelope['moreInfo'] : null };
     }

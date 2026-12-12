@@ -183,6 +183,40 @@ it('preserves V4 quota details separately from HTTP throttling', async () => {
   const throttle = await call('GetAccountInfo');
   expect(throttle.httpStatus).toBe(429); expect(throttle.retryAfter).toBe('60'); expect(throttle.code).toBeNull();
 });
+it.each([400, 429, 500])('preserves API diagnostics on HTTP %s without assuming the send was rejected', async status => {
+  harness = await connect();
+  fetchMock.mockReturnValue(new Response(JSON.stringify({ success: false,
+    errorCode: 19, error: 'اعتبار کافی نیست', moreInfo: 'جزئیات سرویس', result: null }),
+  { status, headers: { 'Retry-After': '60' } }));
+  const answer = await harness.call('SendBulk', argsFor('SendBulk'));
+  expect(answer.isError).toBe(true);
+  expect(json(answer)).toMatchObject({ errorCode: 19, error: 'اعتبار کافی نیست',
+    moreInfo: 'جزئیات سرویس', httpStatus: status, retryAfter: '60', uncertain: true,
+    budget: { sent: 1 } });
+  expect(json(answer)['traceIds']).toHaveLength(1);
+  expect(spentSoFar()).toBe(1);
+});
+it('does not trust a successful API envelope on an HTTP error', async () => {
+  fetchMock.mockReturnValue(new Response(await envelope([]).text(), { status: 500 }));
+  const answer = await call('SendBulk');
+  expect(answer.ok).toBe(false); expect(answer.uncertain).toBe(true);
+  expect(answer.httpStatus).toBe(500);
+});
+it.each([
+  { errorCode: 19.5 },
+  { result: [{ id: '516000000000000001', parts: 1, credit: 100 }] },
+  { error: { message: 'invalid' } },
+  { moreInfo: ['invalid'] },
+])('retains the send reservation for a malformed failure envelope: %j', async invalid => {
+  harness = await connect();
+  fetchMock.mockReturnValue(new Response(JSON.stringify({ success: false,
+    errorCode: 19, error: 'رد درخواست', moreInfo: null, result: null, ...invalid })));
+  const answer = await harness.call('SendBulk', argsFor('SendBulk'));
+  expect(answer.isError).toBe(true);
+  expect(json(answer)).toMatchObject({ uncertain: true, httpStatus: 200, budget: { sent: 1 } });
+  expect(json(answer)['traceIds']).toHaveLength(1);
+  expect(spentSoFar()).toBe(1);
+});
 it('handles null/invalid envelopes and body-read failures without leaking GET secrets', async () => {
   for (const response of [new Response('null'), new Response('[]'), new Response('{}'),
     { status: 200, headers: new Headers(), text: async () => { throw new Error('secret'); } }]) {
@@ -251,6 +285,29 @@ it('retains the campaign reservation and blocks another execution after timeout'
   expect(answer['uncertain']).toBe(true); expect(spentSoFar()).toBe(1);
   expect((await harness.call('CampaignFinalizeDraft', { campaignId: 'draft-1' })).isError).toBe(true);
   expect(harness.approvals).toHaveLength(1);
+});
+it('releases the campaign lock on cancellation before sending and requires fresh approval', async () => {
+  harness = await connect(true); await harness.call('CampaignCreateDraft', campaign);
+  const controller = new AbortController();
+  fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+    if (route(url) === 'campaign/get') return Object.assign(envelope(info), {
+      text: async () => {
+        controller.abort();
+        // Wait for the real MCP cancellation notification to reach the server.
+        await vi.waitFor(() => expect(init?.signal?.aborted).toBe(true));
+        return JSON.stringify({ success: true, errorCode: null, error: null, moreInfo: null, result: info });
+      },
+    });
+    return service(url, init);
+  });
+  const cancelled = harness.client.callTool({ name: 'CampaignFinalizeDraft',
+    arguments: { campaignId: 'draft-1' } }, undefined, { signal: controller.signal }).catch(error => error);
+  expect(await cancelled).toBeInstanceOf(Error);
+  await vi.waitFor(() => expect(spentSoFar()).toBe(0));
+  expect(fetchMock.mock.calls.some(c => route(c[0]) === 'campaign/draft/finalize')).toBe(false);
+  fetchMock.mockImplementation(service);
+  expect((await harness.call('CampaignFinalizeDraft', { campaignId: 'draft-1' })).isError).toBeUndefined();
+  expect(harness.approvals).toHaveLength(2); expect(spentSoFar()).toBe(1);
 });
 it('requires a new approval after a definite campaign rejection', async () => {
   harness = await connect(true); await harness.call('CampaignCreateDraft', campaign);

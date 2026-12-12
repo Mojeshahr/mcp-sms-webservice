@@ -133,7 +133,6 @@ export function registerTools(server: McpServer): void {
       let held = 0;
       let networkStarted = false;
       let lock: string | undefined;
-      let attemptedCampaign = false;
       let extras: Data = {};
       try {
         // Defense in depth if configuration is changed in an embedding process.
@@ -207,7 +206,6 @@ export function registerTools(server: McpServer): void {
               (info['scheduledAt'] != null && info['scheduledAt'] !== preview.body['sendTime'])) {
             throw new ConfigurationError('پیش‌نویس تغییر کرده یا دیگر پیش‌نویس نیست. پیش‌نمایش و تأیید تازه لازم است.');
           }
-          attemptedCampaign = true;
         } else if (tool.kind === 'send') {
           reserve(countRecipients(body)); held = countRecipients(body);
         }
@@ -250,7 +248,7 @@ export function registerTools(server: McpServer): void {
         return reply({ success: false, error: reason.message, ...extras, ...reservation }, true);
       } finally {
         if (!networkStarted && held) refund(held);
-        if (lock && !attemptedCampaign) campaignLocks.delete(lock);
+        if (lock && !networkStarted) campaignLocks.delete(lock);
       }
     });
   }

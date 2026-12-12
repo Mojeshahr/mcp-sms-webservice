@@ -151,7 +151,6 @@ export function registerTools(server) {
             let held = 0;
             let networkStarted = false;
             let lock;
-            let attemptedCampaign = false;
             let extras = {};
             try {
                 // Defense in depth if configuration is changed in an embedding process.
@@ -233,7 +232,6 @@ export function registerTools(server) {
                         (info['scheduledAt'] != null && info['scheduledAt'] !== preview.body['sendTime'])) {
                         throw new ConfigurationError('پیش‌نویس تغییر کرده یا دیگر پیش‌نویس نیست. پیش‌نمایش و تأیید تازه لازم است.');
                     }
-                    attemptedCampaign = true;
                 }
                 else if (tool.kind === 'send') {
                     reserve(countRecipients(body));
@@ -295,7 +293,7 @@ export function registerTools(server) {
             finally {
                 if (!networkStarted && held)
                     refund(held);
-                if (lock && !attemptedCampaign)
+                if (lock && !networkStarted)
                     campaignLocks.delete(lock);
             }
         });

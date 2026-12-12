@@ -55,6 +55,12 @@ variables. Those are called out first in every release.
   and unsupported sandbox sends do not spend budget.
 - Body reading shares the HTTP timeout/error boundary. HTTP status, Retry-After
   and moreInfo survive error reporting; API 20 is correctly treated as OTP quota.
+- Valid API error details also survive non-success HTTP responses; those
+  transport failures remain uncertain and retain their budget reservations.
+- Malformed failure envelopes retain reservations as well, including fractional
+  error codes and failures that unexpectedly contain a result.
+- Cancelling a campaign before its spending request releases the execution lock
+  and budget reservation; a later attempt still requires fresh user approval.
 - Build cleans dist so deleted V3 modules cannot remain in the shipped package.
 - Updated compatible dependency lines (MCP SDK 1.32.2, Zod 4.6.7 and Vitest 5.1.2)
   and refreshed transitive fixes; dependency audit reports no known vulnerabilities.
