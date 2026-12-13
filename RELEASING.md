@@ -103,7 +103,7 @@ npm publish --access public --registry=https://registry.npmjs.org/
 For a reviewed tarball, pass its actual filename:
 
 ```sh
-npm publish /tmp/payam-resan-mcp-0.3.0.tgz --access public --registry=https://registry.npmjs.org/
+npm publish /tmp/payam-resan-mcp-0.3.1.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 Complete any additional authentication required by npm. If the command times out
@@ -112,10 +112,10 @@ Don't change the version or republish without checking what npm accepted.
 
 ## 5. Verify the public release
 
-For version `0.3.0`, verify the metadata and file integrity:
+For version `0.3.1`, verify the metadata and file integrity:
 
 ```sh
-npm view @payam-resan/mcp@0.3.0 version dist.integrity --registry=https://registry.npmjs.org/
+npm view @payam-resan/mcp@0.3.1 version dist.integrity --registry=https://registry.npmjs.org/
 ```
 
 Check the [package page](https://www.npmjs.com/package/@payam-resan/mcp), including
@@ -124,7 +124,7 @@ Check public links without repository authentication. GitHub source installation
 source links require repository read access; keep a public support channel available
 for npm users who do not have that access.
 
-Configure a clean MCP client using `npx -y @payam-resan/mcp@0.3.0` and complete a
+Configure a clean MCP client using `npx -y @payam-resan/mcp@0.3.1` and complete a
 stdio initialization and tool-list request. Expect 26 tools normally or nine with
 `PAYAM_RESAN_READONLY=1`. This verification requires no API key or SMS service call.
 Test the production account only when separately authorized.
@@ -157,7 +157,7 @@ manifest versions alongside the npm version for future releases.
    npm package claims this exact MCP name.
 2. Commit and push the approved release metadata and workflow to `main`.
 3. Open this repository's **Actions** tab and select **Publish MCP Registry listing**.
-4. Choose **Run workflow**, select `main`, and enter the published version, such as `0.3.0`.
+4. Choose **Run workflow**, select `main`, and enter the published version, such as `0.3.1`.
 5. Confirm that the metadata, publisher validation, authentication, and publication
    steps succeed. Check the listing in the
    [official registry API](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Mojeshahr%2Fpayam-resan).

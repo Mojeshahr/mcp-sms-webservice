@@ -1,8 +1,8 @@
 # Working with the Payam Resan MCP server
 
 This is a customer-facing **V4-only MCP server**, not an SDK or examples repository.
-It exposes all 26 HTTP operations over stdio on Node 22+. See [README.en.md](README.en.md)
-and [README.md](README.md) for client configuration. The client runs it with npx;
+It exposes all 26 HTTP operations over stdio on Node 22+. See [README.md](README.md)
+and [README.fa.md](README.fa.md) for client configuration. The client runs it with npx;
 credentials belong only in PAYAM_RESAN_API_KEY in that client's environment.
 Never ask for the key in chat or expose it as a tool argument.
 

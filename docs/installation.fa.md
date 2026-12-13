@@ -1,6 +1,6 @@
 # نصب و تنظیم کلاینت
 
-[معرفی پروژه](../README.md) · [English](installation.en.md)
+[معرفی پروژه](../README.fa.md) · [English](installation.en.md)
 
 پیام رسان را به‌عنوان **سرور محلی MCP با ارتباط stdio** در برنامه خود ثبت کنید.
 کلاینت، فرایند را اجرا می‌کند، متغیرهای محیطی را در اختیار آن می‌گذارد و ابزارها را فعال می‌کند.
@@ -26,10 +26,10 @@ npx --version
 برای نسخه منتشرشده در npm، دستور اجرا چنین است:
 
 ```text
-npx -y @payam-resan/mcp@0.3.0
+npx -y @payam-resan/mcp@0.3.1
 ```
 
-موجود بودن نسخه را با دستور `npm view @payam-resan/mcp@0.3.0 version` بررسی کنید.
+موجود بودن نسخه را با دستور `npm view @payam-resan/mcp@0.3.1 version` بررسی کنید.
 خطای `E404` یعنی پکیج یا نسخه موردنظر از آن رجیستری قابل دریافت نیست. برای نصب از
 سورس، دسترسی خواندن مخزن و نصب [Git](https://git-scm.com/install/) لازم است؛
 سپس از دستور زیر استفاده کنید:
@@ -54,7 +54,7 @@ npx -y github:Mojeshahr/mcp-sms-webservice
     "payam-resan": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@payam-resan/mcp@0.3.0"],
+      "args": ["-y", "@payam-resan/mcp@0.3.1"],
       "env": {
         "PAYAM_RESAN_API_KEY": "YOUR_PAYAM_RESAN_API_KEY",
         "PAYAM_RESAN_ENV": "sandbox"
@@ -112,7 +112,7 @@ npx -y github:Mojeshahr/mcp-sms-webservice
     "payam-resan": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@payam-resan/mcp@0.3.0"],
+      "args": ["-y", "@payam-resan/mcp@0.3.1"],
       "env": {
         "PAYAM_RESAN_API_KEY": "YOUR_PAYAM_RESAN_API_KEY",
         "PAYAM_RESAN_ENV": "sandbox"
@@ -200,7 +200,7 @@ npx -y github:Mojeshahr/mcp-sms-webservice
 با حساب واقعی اجرا می‌شود. برای دسترسی خواندن و آماده‌سازی، گزینه
 `"PAYAM_RESAN_READONLY": "1"` را به `env` اضافه کنید؛ ساخت پیش‌نویس مجاز می‌ماند،
 اما ارسال و ابزارهای محدودشده ثبت نمی‌شوند. جزئیات در بخش
-[حالت خواندن و آماده‌سازی](../README.md) آمده است.
+[حالت خواندن و آماده‌سازی](../README.fa.md) آمده است.
 
 ## رفع خطا
 
@@ -219,7 +219,7 @@ npx -y github:Mojeshahr/mcp-sms-webservice
 ```json
 {
   "command": "cmd",
-  "args": ["/c", "npx", "-y", "@payam-resan/mcp@0.3.0"]
+  "args": ["/c", "npx", "-y", "@payam-resan/mcp@0.3.1"]
 }
 ```
 

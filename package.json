@@ -1,6 +1,6 @@
 {
   "name": "@payam-resan/mcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Official Payam Resan API V4 MCP server for SMS, voice OTP, contacts and campaigns",
   "license": "MIT",
   "publishConfig": {

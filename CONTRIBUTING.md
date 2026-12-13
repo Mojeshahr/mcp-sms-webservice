@@ -1,7 +1,7 @@
 # Contributing to Payam Resan MCP Server
 
 This repository provides the API V4 stdio MCP server. For installation, see
-[README.en.md](README.en.md) or [README.md](README.md). Read the
+[README.md](README.md) or [README.fa.md](README.fa.md). Read the
 [agent instructions](https://github.com/Mojeshahr/mcp-sms-webservice/blob/main/AGENTS.md)
 before changing tool behavior. Maintainer release steps are in [RELEASING.md](RELEASING.md).
 

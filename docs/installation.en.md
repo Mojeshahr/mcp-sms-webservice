@@ -1,6 +1,6 @@
 # Installation and client configuration
 
-[Project overview](../README.en.md) · [فارسی](installation.fa.md)
+[Project overview](../README.md) · [فارسی](installation.fa.md)
 
 Configure Payam Resan as a **local stdio MCP server** in your AI application.
 The client starts the process, supplies its environment, and makes its tools available.
@@ -26,10 +26,10 @@ install the runtime where the MCP process runs. Restart the client after install
 For a published npm release, use:
 
 ```text
-npx -y @payam-resan/mcp@0.3.0
+npx -y @payam-resan/mcp@0.3.1
 ```
 
-Confirm that this version is available with `npm view @payam-resan/mcp@0.3.0 version`.
+Confirm that this version is available with `npm view @payam-resan/mcp@0.3.1 version`.
 If npm returns `E404`, the requested package or version isn't available from that registry.
 For source installation, you need repository read access and
 [Git](https://git-scm.com/install/). Use:
@@ -54,7 +54,7 @@ Use this complete JSON for clients with an `mcpServers` configuration:
     "payam-resan": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@payam-resan/mcp@0.3.0"],
+      "args": ["-y", "@payam-resan/mcp@0.3.1"],
       "env": {
         "PAYAM_RESAN_API_KEY": "YOUR_PAYAM_RESAN_API_KEY",
         "PAYAM_RESAN_ENV": "sandbox"
@@ -113,7 +113,7 @@ Maintain that format when editing an existing editor-managed connection:
     "payam-resan": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@payam-resan/mcp@0.3.0"],
+      "args": ["-y", "@payam-resan/mcp@0.3.1"],
       "env": {
         "PAYAM_RESAN_API_KEY": "YOUR_PAYAM_RESAN_API_KEY",
         "PAYAM_RESAN_ENV": "sandbox"
@@ -200,7 +200,7 @@ To use a production account, replace the configuration's `env` object with:
 Restart the server and repeat the account-information check. Production requests
 use the real account. For read-and-prepare access, add `"PAYAM_RESAN_READONLY": "1"`
 to `env`; draft creation remains available, while sending and other restricted tools
-are not registered. See the [permissions reference](../README.en.md#read-and-prepare-mode).
+are not registered. See the [permissions reference](../README.md#read-and-prepare-mode).
 
 ## Troubleshooting
 
@@ -219,7 +219,7 @@ If Windows cannot launch `npx`, replace the server entry's `command` and `args` 
 ```json
 {
   "command": "cmd",
-  "args": ["/c", "npx", "-y", "@payam-resan/mcp@0.3.0"]
+  "args": ["/c", "npx", "-y", "@payam-resan/mcp@0.3.1"]
 }
 ```
 

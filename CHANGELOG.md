@@ -10,6 +10,16 @@ Dated entries describe project versions; npm availability is established by the
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-13
+
+### Changed
+
+- Made English the default README for npm and GitHub. Moved Persian documentation
+  to `README.fa.md` and retained `README.en.md` as a compatibility link.
+- Updated installation examples and registry metadata to version `0.3.1`.
+
+## [0.3.0] — 2026-12-10
+
 ### Documentation
 
 - Revised English and Persian public documentation for npm distribution, client
@@ -31,8 +41,6 @@ Dated entries describe project versions; npm availability is established by the
 - Excluded local credentials, client configurations, and temporary artifacts
   inside the included directories. Added public guides and maintainer documentation
   to the package.
-
-## [0.3.0] — 2026-12-10
 
 ### Breaking changes
 

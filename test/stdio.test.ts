@@ -41,7 +41,7 @@ describe('real stdio process', () => {
     const messages = result.stdout.trim().split('\n').map(line => JSON.parse(line));
     expect(messages.every(message => message.jsonrpc === '2.0')).toBe(true);
     expect(messages.find(message => message.id === 2).result.tools).toHaveLength(count);
-    expect(messages.find(message => message.id === 1).result.serverInfo.version).toBe('0.3.0');
+    expect(messages.find(message => message.id === 1).result.serverInfo.version).toBe('0.3.1');
     expect(result.stderr).toContain('V4');
     expect(result.stdout).not.toContain('سرور MCP پیام رسان V4');
   });
