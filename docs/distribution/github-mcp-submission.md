@@ -1,7 +1,9 @@
 # GitHub MCP catalog submission
 
-Status: prepared; not submitted. Publish and verify the npm/official registry patch
-before posting the request. This document doesn't establish a GitHub catalog listing.
+Status: ready to submit; not posted. npm `0.3.1` and the official registry
+entry were verified on 2026-12-13 (`active`, `isLatest: true`). GitHub catalog
+search returned no matching entry. Recheck before posting; this document doesn't
+establish a GitHub catalog listing.
 
 ## Verify before submitting
 
@@ -28,7 +30,7 @@ Please consider onboarding the official Payam Resan MCP server to the GitHub MCP
 
 - Registry name: `io.github.Mojeshahr/payam-resan`
 - Official registry record: https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mojeshahr%2Fpayam-resan/versions/0.3.1
-- Version: `0.3.1` (verify `active` and `isLatest: true` before posting)
+- Version: `0.3.1` (`active`, `isLatest: true` at verification on 2026-12-13)
 - Package: `@payam-resan/mcp@0.3.1` on npm: https://www.npmjs.com/package/@payam-resan/mcp
 - Transport: local stdio; Node.js 22+; launch with `npx -y @payam-resan/mcp@0.3.1`
 - Authentication: users configure their own Payam Resan API key through `PAYAM_RESAN_API_KEY`; npm installation requires no authentication.
