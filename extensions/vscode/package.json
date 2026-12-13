@@ -1,0 +1,116 @@
+{
+  "name": "payam-resan-mcp",
+  "displayName": "Payam Resan MCP",
+  "description": "Connect GitHub Copilot to Payam Resan SMS, voice OTP, contacts and campaigns.",
+  "version": "0.1.0",
+  "publisher": "payam-resan",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.102.0"
+  },
+  "categories": [
+    "AI"
+  ],
+  "keywords": [
+    "mcp",
+    "sms",
+    "payam-resan",
+    "copilot",
+    "iran"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mojeshahr/mcp-sms-webservice.git",
+    "directory": "extensions/vscode"
+  },
+  "homepage": "https://docs.payam-resan.com",
+  "bugs": {
+    "url": "https://payam-resan.com/contact/"
+  },
+  "main": "./dist/extension.js",
+  "type": "commonjs",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "The MCP server runs locally and can access your SMS account."
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "payamResan.configure",
+        "title": "Configure API Key",
+        "category": "Payam Resan"
+      },
+      {
+        "command": "payamResan.removeApiKey",
+        "title": "Remove API Key",
+        "category": "Payam Resan"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "payam-resan.server",
+        "label": "Payam Resan"
+      }
+    ],
+    "configuration": {
+      "title": "Payam Resan",
+      "properties": {
+        "payamResan.environment": {
+          "type": "string",
+          "enum": [
+            "sandbox",
+            "production"
+          ],
+          "default": "sandbox",
+          "scope": "machine",
+          "description": "Sandbox returns simulated data. Production accesses your live account. Restart the MCP server after changes."
+        },
+        "payamResan.readOnly": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "description": "Enable nine query/preparation tools, including real campaign draft creation. Sending, inbox consumption and contact changes are unavailable."
+        },
+        "payamResan.sender": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Optional default sender for free-text messages and campaigns, for example 3000xxxx."
+        },
+        "payamResan.maxMessages": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1000,
+          "scope": "machine",
+          "description": "Recipient-message limit per server process, including sandbox sends. This is not a monetary limit."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "test": "npm run compile && node --test test/*.test.cjs",
+    "package": "npm run test && vsce package --baseContentUrl https://github.com/Mojeshahr/mcp-sms-webservice/blob/main/extensions/vscode --baseImagesUrl https://raw.githubusercontent.com/Mojeshahr/mcp-sms-webservice/main/extensions/vscode",
+    "vscode:prepublish": "npm run compile",
+    "test:host": "npm run compile && node test/run-host.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.102.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "^7.0.2",
+    "@vscode/test-electron": "3.1.0"
+  },
+  "icon": "icon.png"
+}

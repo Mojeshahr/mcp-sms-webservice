@@ -1,0 +1,69 @@
+name: Publish VS Code extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Extension version to publish (must match main)
+        required: true
+        type: string
+      publisher:
+        description: Marketplace publisher ID (must match extension manifest)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-vscode
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Mojeshahr/mcp-sms-webservice' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: extensions/vscode
+    env:
+      EXPECTED_VERSION: ${{ inputs.version }}
+      EXPECTED_PUBLISHER: ${{ inputs.publisher }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: extensions/vscode/package-lock.json
+      - run: npm ci
+      - name: Check release identity and public server package
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const extension = JSON.parse(readFileSync('package.json', 'utf8'));
+          assert.equal(extension.version, process.env.EXPECTED_VERSION);
+          assert.equal(extension.publisher, process.env.EXPECTED_PUBLISHER);
+          const source = readFileSync('src/extension.ts', 'utf8');
+          const version = source.match(/const MCP_VERSION = '([^']+)'/)[1];
+          const response = await fetch(`https://registry.npmjs.org/@payam-resan%2fmcp/${version}`);
+          assert.equal(response.status, 200, 'Publish the server package before the extension');
+          const server = await response.json();
+          assert.equal(server.mcpName, 'io.github.Mojeshahr/payam-resan');
+          JS
+      - name: Test and package
+        run: npm run package
+      - name: Test in VS Code
+        run: xvfb-run -a npm run test:host
+      - name: Publish reviewed VSIX using trusted publishing
+        run: |
+          extension_archive="payam-resan-mcp-$EXPECTED_VERSION.vsix"
+          npx --no-install vsce publish --oidc --packagePath "$extension_archive"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payam-resan-vscode-${{ inputs.version }}
+          path: extensions/vscode/*.vsix

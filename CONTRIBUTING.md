@@ -21,6 +21,25 @@ Work directly on `main` unless the maintainer explicitly authorizes branches.
 Commits, pushes, publication, and live service mutations require explicit authorization.
 The ordinary build and test workflow makes no requests to the SMS service.
 
+## VS Code extension
+
+The extension lives in `extensions/vscode/` and has its own manifest, lockfile,
+tests, and VSIX packaging rules. The root `.npmignore` excludes it from the server
+package. Develop both distributions on `main` in this repository.
+
+```sh
+npm ci --prefix extensions/vscode
+npm run package --prefix extensions/vscode
+```
+
+Run `npm run test:host --prefix extensions/vscode` on a graphical desktop to check
+activation in an isolated VS Code profile. Linux CI uses Xvfb. Keep credentials in
+VS Code secret storage; never introduce credential settings or workspace overrides
+that can select production. Background discovery must remain noninteractive.
+
+See the [Marketplace release procedure](docs/distribution/vscode-marketplace.md)
+and the prepared [GitHub catalog request](docs/distribution/github-mcp-submission.md).
+
 ## API contract and generated files
 
 The authoritative API contract is vendored in `spec/v4/`. Its upstream revision

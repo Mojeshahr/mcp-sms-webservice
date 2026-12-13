@@ -57,3 +57,29 @@ jobs:
 
       - name: test
         run: npm run test
+
+  vscode-extension:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22.x', '24.x']
+    defaults:
+      run:
+        working-directory: extensions/vscode
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: extensions/vscode/package-lock.json
+      - run: npm ci
+      - run: npm run package
+      - name: Test in VS Code
+        if: matrix.node == '22.x'
+        run: xvfb-run -a npm run test:host
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == '22.x'
+        with:
+          name: payam-resan-vscode-candidate
+          path: extensions/vscode/*.vsix
