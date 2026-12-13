@@ -133,6 +133,12 @@ After verification, record the published version and package integrity in the
 release record. Git tags, GitHub releases, commits, and pushes require their own
 authorization and should identify the exact source used to build the package.
 
+See the [0.3.0 release record](docs/releases/0.3.0.md) for a completed example.
+If npm reports success but the public registry shows only `0.0.0-stage`, check the
+actual version and staged-package list before taking further action. Don't resubmit
+or change the version blindly. A placeholder doesn't verify that users can install
+the server; require the released version and matching integrity before continuing.
+
 ## Subsequent automation
 
 For repeatable CI publication, configure
