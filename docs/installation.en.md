@@ -5,6 +5,26 @@
 Configure Payam Resan as a **local stdio MCP server** in your AI application.
 The client starts the process, supplies its environment, and makes its tools available.
 
+## VS Code extension
+
+1. Install [Node.js 22+](https://nodejs.org/en/download) on the host where VS Code
+   runs extensions. For WSL, SSH, or containers, install Node.js in that environment.
+2. Open the [Payam Resan MCP Marketplace page](https://marketplace.visualstudio.com/items?itemName=payam-resan.payam-resan-mcp),
+   select **Install**, open VS Code when prompted, and confirm installation there.
+3. Open a trusted project folder in VS Code.
+4. Open the Command Palette with `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS), run
+   **Payam Resan: Configure API Key**, and enter your account's key in the masked field.
+5. Open Copilot in Agent mode and enable the **Payam Resan** MCP tools. Use
+   **MCP: List Servers** to review/start the server and inspect connection errors.
+6. Ask: “Call Payam Resan's GetAccountInfo and report the environment. Do not send messages.”
+   Verify the actual tool call. Sandbox results are simulated.
+
+The extension stores the key in VS Code secret storage and supplies the launch
+configuration. To select production or read-and-prepare mode, open user settings,
+search for `payamResan`, and restart the MCP server after changes.
+
+For native configuration or another MCP client, use the steps below.
+
 ## 1. Install the runtime
 
 Install [Node.js](https://nodejs.org/en/download) **22 or later**. Versions 22 and 24

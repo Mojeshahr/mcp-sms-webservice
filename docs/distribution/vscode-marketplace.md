@@ -4,8 +4,10 @@ The extension source lives in `extensions/vscode/` in this repository. It regist
 the published npm server and stores the API key in VS Code secret storage. Its
 extension version is `0.1.0`; its pinned server version is `0.3.1`.
 
-The proposed publisher ID is `payam-resan`. It hasn't been verified as a company-owned
-Marketplace publisher. A prepared VSIX or workflow doesn't establish a public listing.
+Publisher ID: `payam-resan`, managed through the company Microsoft account.
+Trusted publishing is configured for this repository and workflow. Extension
+`0.1.0` is [published on the Marketplace](https://marketplace.visualstudio.com/items?itemName=payam-resan.payam-resan-mcp).
+See the [verified release record](../releases/vscode-0.1.0.md).
 
 ## 1. Create or select the company publisher
 
@@ -85,7 +87,7 @@ listing, and publish. Don't upload a package with a different publisher ID.
 
 ## 4. Verify public availability
 
-For the proposed ID, the expected listing URL is:
+The public listing URL is:
 
 ```text
 https://marketplace.visualstudio.com/items?itemName=payam-resan.payam-resan-mcp

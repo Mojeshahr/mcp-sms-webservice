@@ -38,6 +38,7 @@ Please consider onboarding the official Payam Resan MCP server to the GitHub MCP
 - Manifest: https://github.com/Mojeshahr/mcp-sms-webservice/blob/main/server.json
 - License: MIT
 - Documentation: https://github.com/Mojeshahr/mcp-sms-webservice/blob/main/README.md
+- VS Code extension: https://marketplace.visualstudio.com/items?itemName=payam-resan.payam-resan-mcp (extension `0.1.0`, server `0.3.1`)
 - API documentation and support: https://docs.payam-resan.com and https://payam-resan.com/contact/
 
 The server exposes all 26 Payam Resan API V4 operations: SMS, voice OTP, contacts,

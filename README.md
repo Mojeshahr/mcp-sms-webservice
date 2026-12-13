@@ -15,7 +15,12 @@ Claude Desktop, and Cursor are the clients that call them.
 
 ## Quick start
 
-[Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522payam-resan%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522%2540payam-resan%252Fmcp%25400.3.1%2522%255D%252C%2522env%2522%253A%257B%2522PAYAM_RESAN_API_KEY%2522%253A%2522YOUR_PAYAM_RESAN_API_KEY%2522%252C%2522PAYAM_RESAN_ENV%2522%253A%2522sandbox%2522%257D%257D)
+For GitHub Copilot, install the [Payam Resan MCP extension](https://marketplace.visualstudio.com/items?itemName=payam-resan.payam-resan-mcp),
+then run **Payam Resan: Configure API Key** from the Command Palette.
+See the [extension setup steps](docs/installation.en.md#vs-code-extension) for tool activation.
+Node.js 22+ is required on the extension host.
+
+[Add the MCP server directly to VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522payam-resan%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522%2540payam-resan%252Fmcp%25400.3.1%2522%255D%252C%2522env%2522%253A%257B%2522PAYAM_RESAN_API_KEY%2522%253A%2522YOUR_PAYAM_RESAN_API_KEY%2522%252C%2522PAYAM_RESAN_ENV%2522%253A%2522sandbox%2522%257D%257D)
 
 With Node.js 22+ installed, open the link, review the server configuration, and
 replace the API-key placeholder locally before starting it. The link selects

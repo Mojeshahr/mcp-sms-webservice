@@ -10,6 +10,11 @@ Dated entries describe project versions; npm availability is established by the
 
 ## [Unreleased]
 
+### Documentation
+
+- Added the published VS Code extension link and installation steps to the English
+  and Persian documentation. These source documentation updates follow npm `0.3.1`.
+
 ## [0.3.1] — 2026-12-13
 
 ### Changed
