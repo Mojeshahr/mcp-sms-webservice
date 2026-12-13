@@ -53,6 +53,6 @@ Users can follow the [English](../installation.en.md#vs-code-extension) or
 [Persian](../installation.fa.md#افزونه-vs-code) setup guide. The extension requires
 Node.js 22+ on its execution host; users enter their own key in the setup command.
 
-The [GitHub MCP catalog request](../distribution/github-mcp-submission.md) remains
-ready to submit. This Extensions Marketplace publication doesn't establish a
-GitHub MCP catalog listing.
+See the [GitHub MCP catalog request](../distribution/github-mcp-submission.md) for
+its current review status. This Extensions Marketplace publication doesn't
+establish a GitHub MCP catalog listing.

@@ -1,11 +1,18 @@
 # GitHub MCP catalog submission
 
-Status: ready to submit; not posted. npm `0.3.1` and the official registry
-entry were verified on 2026-12-13 (`active`, `isLatest: true`). GitHub catalog
-search returned no matching entry. Recheck before posting; this document doesn't
-establish a GitHub catalog listing.
+Status: submitted; awaiting GitHub's manual catalog review.
 
-## Verify before submitting
+- Request: [Payam Resan onboarding comment](https://github.com/github/github-mcp-server/discussions/1257#discussioncomment-20363488)
+- Submitted at: `2026-12-13T12:21:48Z`
+- Submitted by: GitHub account `payam-resan`
+- Verified prerequisites: npm `0.3.1` and official registry entry `active`, `isLatest: true`.
+- Existing discussion comments were checked before posting; no earlier Payam Resan request was found.
+
+The comment was read back after submission and matched the prepared request.
+Submission doesn't establish approval or catalog visibility. Follow this request
+rather than posting duplicates.
+
+## Check registry and catalog status
 
 ```sh
 curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Mojeshahr%2Fpayam-resan'
@@ -18,10 +25,10 @@ Check the current [onboarding discussion](https://github.com/github/github-mcp-s
 for changes to its process. Initial onboarding is manual; publication to the official
 registry alone doesn't establish inclusion in GitHub's feed.
 
-## Ready-to-post request
+## Submitted request
 
-Copy the following after the verification above passes. Submit it in the linked
-onboarding discussion using the company GitHub account.
+The following text was posted in the linked onboarding discussion. The source
+record is retained here for review and follow-up.
 
 ```markdown
 ### Onboarding request: Payam Resan
@@ -52,5 +59,6 @@ Verification:
 curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Mojeshahr%2Fpayam-resan'
 ```
 
-After posting, record the comment URL and date here. Track GitHub's decision and
-confirm the exact server appears in its API before advertising catalog availability.
+Track GitHub's decision through the posted request. Confirm the exact server
+appears in GitHub's API before advertising catalog availability. Record approval
+and verification here when they occur.
